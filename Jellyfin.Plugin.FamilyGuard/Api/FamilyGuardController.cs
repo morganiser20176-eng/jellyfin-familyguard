@@ -52,6 +52,74 @@ public sealed class FamilyGuardController : ControllerBase
         return Ok(new ReviewQueueDto { Profile = selectedProfile.Name, Items = items });
     }
 
+    /// <summary>
+    /// Deletes a protected profile after removing only the two FamilyGuard tags owned by that profile.
+    /// Unrelated Jellyfin tags and every other FamilyGuard profile are preserved.
+    /// </summary>
+    [HttpPost("Profiles/Delete")]
+    public async Task<ActionResult<DeleteProfileResultDto>> DeleteProfile([FromBody] DeleteProfileRequest request, CancellationToken cancellationToken)
+    {
+        if (!request.Confirm)
+        {
+            return BadRequest("Explicit confirmation is required before deleting a protected profile.");
+        }
+
+        var selectedProfile = FindProfile(request.Profile);
+        if (selectedProfile is null)
+        {
+            return NotFound("FamilyGuard profile not found.");
+        }
+
+        var allProfiles = Plugin.Instance?.Configuration.Profiles ?? [];
+        var tagConflict = allProfiles.Any(other => !ReferenceEquals(other, selectedProfile)
+            && (string.Equals(other.AllowedTag, selectedProfile.AllowedTag, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(other.ReviewTag, selectedProfile.ReviewTag, StringComparison.OrdinalIgnoreCase)));
+        if (tagConflict)
+        {
+            return Conflict("This profile shares a FamilyGuard tag with another profile and cannot be removed safely.");
+        }
+
+        var result = new DeleteProfileResultDto { Profile = selectedProfile.Name };
+        var taggedItems = _libraryManager.GetItemList(new InternalItemsQuery
+            {
+                IncludeItemTypes = [BaseItemKind.Movie, BaseItemKind.Series],
+                IsVirtualItem = false,
+                Recursive = true
+            })
+            .Where(item => HasTag(item, selectedProfile.AllowedTag) || HasTag(item, selectedProfile.ReviewTag))
+            .ToList();
+
+        foreach (var item in taggedItems)
+        {
+            var tags = (item.Tags ?? Array.Empty<string>()).ToList();
+            tags.RemoveAll(tag => string.Equals(tag, selectedProfile.AllowedTag, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(tag, selectedProfile.ReviewTag, StringComparison.OrdinalIgnoreCase));
+            item.Tags = tags.ToArray();
+            await item.UpdateToRepositoryAsync(ItemUpdateType.MetadataEdit, cancellationToken).ConfigureAwait(false);
+            result.MediaTagsRemoved++;
+        }
+
+        if (Guid.TryParse(selectedProfile.UserId, out var userId))
+        {
+            var user = _userManager.GetUserById(userId);
+            if (user is not null)
+            {
+                var policy = _userManager.GetUserDto(user).Policy;
+                var before = NormalizeTags(policy.AllowedTags);
+                var after = before.Where(tag => !string.Equals(tag, selectedProfile.AllowedTag, StringComparison.OrdinalIgnoreCase)).ToArray();
+                if (!before.SequenceEqual(after, StringComparer.OrdinalIgnoreCase))
+                {
+                    policy.AllowedTags = after;
+                    await _userManager.UpdatePolicyAsync(user.Id, policy).ConfigureAwait(false);
+                    result.UserPolicyUpdated = true;
+                }
+            }
+        }
+
+        RemoveProfileConfiguration(selectedProfile.Name);
+        return Ok(result);
+    }
+
     /// <summary>Approves or rejects several candidates at once.</summary>
     [HttpPost("Decisions")]
     public async Task<ActionResult> ApplyDecision([FromBody] DecisionRequest request, CancellationToken cancellationToken)
@@ -238,7 +306,7 @@ public sealed class FamilyGuardController : ControllerBase
             return NotFound("FamilyGuard profile not found.");
         }
 
-        var rules = selectedProfile.Rules ?? new ProfileRules();
+        var rules = GetEffectiveRules(selectedProfile, request.Apply);
         if (!rules.Enabled)
         {
             return BadRequest("Rules are disabled for this profile.");
@@ -256,7 +324,7 @@ public sealed class FamilyGuardController : ControllerBase
             })
             .Where(item => request.FullLibrary || item.DateCreated.ToUniversalTime() >= since)
             .Where(item => SupportsType(item, rules))
-            .Where(item => !HasTag(item, selectedProfile.AllowedTag) && !HasTag(item, selectedProfile.ReviewTag))
+            .Where(item => request.FullLibrary || (!HasTag(item, selectedProfile.AllowedTag) && !HasTag(item, selectedProfile.ReviewTag)))
             .OrderByDescending(item => item.DateCreated)
             .Take(MaximumItemsPerScan + 1)
             .ToList();
@@ -270,40 +338,75 @@ public sealed class FamilyGuardController : ControllerBase
         foreach (var item in candidates)
         {
             result.Considered++;
+            var hasAllowedTag = HasTag(item, selectedProfile.AllowedTag);
+            var hasReviewTag = HasTag(item, selectedProfile.ReviewTag);
             if (HasBlockedGenre(item, rules))
             {
                 result.BlockedMatches++;
-                continue;
-            }
-
-            var safe = HasAllowedRating(item, rules) && HasRequiredGenres(item, rules);
-            var incomplete = string.IsNullOrWhiteSpace(item.OfficialRating) || (item.Genres?.Length ?? 0) == 0;
-            if (safe)
-            {
-                result.SafeMatches++;
-                if (request.Apply)
+                if (request.FullLibrary && hasReviewTag && await ClearReviewTag(item, selectedProfile, cancellationToken).ConfigureAwait(false))
                 {
-                    var action = rules.AutoApproveSafeMatches ? "approve" : "review";
-                    if (await ApplyTagAction(item, selectedProfile, action, cancellationToken).ConfigureAwait(false))
-                    {
-                        result.Updated++;
-                        journal.Add(NewJournalEntry(selectedProfile, item, rules.AutoApproveSafeMatches ? "auto_approved" : "queued_safe_match", "ManualScan", rules.AutoApproveSafeMatches ? "Safe rules matched." : "Safe match awaiting a parent decision."));
-                    }
+                    result.ClearedReviewTags++;
+                    result.Updated++;
+                    journal.Add(NewJournalEntry(selectedProfile, item, "review_cleared_blocked", "LibraryReconciliation", "Review tag removed because a blocking genre matches."));
                 }
 
                 continue;
             }
 
-            if (incomplete || request.FullLibrary)
+            var inChildScope = HasRequiredGenres(item, rules);
+            if (!inChildScope)
             {
-                result.ReviewCandidates++;
-                if (request.Apply && await ApplyTagAction(item, selectedProfile, "review", cancellationToken).ConfigureAwait(false))
+                result.OutsideChildScope++;
+                if (request.FullLibrary && hasReviewTag && await ClearReviewTag(item, selectedProfile, cancellationToken).ConfigureAwait(false))
+                {
+                    result.ClearedReviewTags++;
+                    result.Updated++;
+                    journal.Add(NewJournalEntry(selectedProfile, item, "review_cleared_outside_scope", "LibraryReconciliation", "Review tag removed because the genres do not match this child's scope."));
+                }
+
+                continue;
+            }
+
+            result.ChildScopeMatches++;
+            var incomplete = string.IsNullOrWhiteSpace(item.OfficialRating) || (item.Genres?.Length ?? 0) == 0;
+            if (incomplete)
+            {
+                result.MissingMetadata++;
+            }
+
+            var safe = HasAllowedRating(item, rules) && inChildScope;
+            if (safe)
+            {
+                result.SafeMatches++;
+            }
+
+            if (hasAllowedTag)
+            {
+                if (request.FullLibrary && hasReviewTag && await ClearReviewTag(item, selectedProfile, cancellationToken).ConfigureAwait(false))
+                {
+                    result.ClearedReviewTags++;
+                    result.Updated++;
+                    journal.Add(NewJournalEntry(selectedProfile, item, "review_cleared_already_allowed", "LibraryReconciliation", "Review tag removed because a parent has already allowed this media."));
+                }
+
+                continue;
+            }
+
+            result.ReviewCandidates++;
+            if (request.Apply)
+            {
+                var action = safe && rules.AutoApproveSafeMatches ? "approve" : "review";
+                if (await ApplyTagAction(item, selectedProfile, action, cancellationToken).ConfigureAwait(false))
                 {
                     result.Updated++;
-                    var details = incomplete
-                        ? "Metadata is incomplete: a parent decision is required."
-                        : "Existing-library initialization requires a parent decision.";
-                    journal.Add(NewJournalEntry(selectedProfile, item, incomplete ? "queued_incomplete_metadata" : "queued_existing_library", request.FullLibrary ? "LibraryInitialization" : "ManualScan", details));
+                    var source = request.FullLibrary ? "LibraryReconciliation" : "RecentMediaScan";
+                    var decision = action == "approve" ? "auto_approved" : (incomplete ? "queued_missing_metadata" : "queued_child_scope");
+                    var details = action == "approve"
+                        ? "A configured rating and child genre scope matched."
+                        : incomplete
+                            ? "Child-scope media has incomplete metadata and requires a parent decision."
+                            : "Child-scope media requires a parent decision.";
+                    journal.Add(NewJournalEntry(selectedProfile, item, decision, source, details));
                 }
             }
         }
@@ -346,6 +449,55 @@ public sealed class FamilyGuardController : ControllerBase
     {
         var genres = item.Genres ?? Array.Empty<string>();
         return genres.Any(genre => rules.BlockedGenres.Any(blocked => string.Equals(genre, blocked.Trim(), StringComparison.OrdinalIgnoreCase)));
+    }
+
+    private static ProfileRules GetEffectiveRules(ProtectedProfile profile, bool persistMigration)
+    {
+        var rules = profile.Rules ??= new ProfileRules();
+
+        // Version 0.5 used one broad OR group for its 3–4 preset.  That accidentally included
+        // adult films tagged only as "Family".  Upgrade only that exact legacy preset to the
+        // documented strict scope: Animation AND a child/family genre.
+        var legacyBroadScope = rules.RequiredGenreGroups.Count == 1
+            && string.Equals(rules.RequiredGenreGroups[0], "Animation|Familial|Family|Children|Kids", StringComparison.OrdinalIgnoreCase);
+        if (string.Equals(profile.AgePreset, "3-4", StringComparison.OrdinalIgnoreCase) && legacyBroadScope)
+        {
+            if (persistMigration)
+            {
+                rules.RequiredGenreGroups = ["Animation", "Familial|Family|Children|Kids"];
+                SaveProfileConfiguration();
+            }
+            else
+            {
+                return new ProfileRules
+                {
+                    Enabled = rules.Enabled,
+                    AutoApproveSafeMatches = rules.AutoApproveSafeMatches,
+                    IncludeMovies = rules.IncludeMovies,
+                    IncludeSeries = rules.IncludeSeries,
+                    LookbackDays = rules.LookbackDays,
+                    AllowedRatings = rules.AllowedRatings.ToList(),
+                    RequiredGenreGroups = ["Animation", "Familial|Family|Children|Kids"],
+                    BlockedGenres = rules.BlockedGenres.ToList()
+                };
+            }
+        }
+
+        return rules;
+    }
+
+    private static async Task<bool> ClearReviewTag(BaseItem item, ProtectedProfile profile, CancellationToken cancellationToken)
+    {
+        var tags = (item.Tags ?? Array.Empty<string>()).ToList();
+        var removed = tags.RemoveAll(tag => string.Equals(tag, profile.ReviewTag, StringComparison.OrdinalIgnoreCase)) > 0;
+        if (!removed)
+        {
+            return false;
+        }
+
+        item.Tags = tags.ToArray();
+        await item.UpdateToRepositoryAsync(ItemUpdateType.MetadataEdit, cancellationToken).ConfigureAwait(false);
+        return true;
     }
 
     private static async Task<bool> ApplyTagAction(BaseItem item, ProtectedProfile profile, string action, CancellationToken cancellationToken)
@@ -551,6 +703,22 @@ public sealed class FamilyGuardController : ControllerBase
 
         lock (ConfigurationLock)
         {
+            plugin.SaveConfiguration(plugin.Configuration);
+        }
+    }
+
+    private static void RemoveProfileConfiguration(string profileName)
+    {
+        var plugin = Plugin.Instance;
+        if (plugin is null)
+        {
+            return;
+        }
+
+        lock (ConfigurationLock)
+        {
+            plugin.Configuration.Profiles.RemoveAll(profile => string.Equals(profile.Name, profileName, StringComparison.OrdinalIgnoreCase));
+            plugin.Configuration.DecisionLog.RemoveAll(entry => string.Equals(entry.Profile, profileName, StringComparison.OrdinalIgnoreCase));
             plugin.SaveConfiguration(plugin.Configuration);
         }
     }

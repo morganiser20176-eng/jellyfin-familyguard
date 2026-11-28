@@ -1,14 +1,14 @@
 {
   "category": "General",
-  "changelog": "Adds age-guidance presets, a clearer child-profile setup flow, and a confirmed whole-library initialization pass capped at 1,000 media.",
+  "changelog": "Replaces the confusing initialization pass with a guided library reconciliation: only child-scope media enters review, obsolete review tags are safely cleaned, and deleting a profile removes only its own FamilyGuard tags.",
   "description": "Local parental review queues, profile rules, and server-enforced allowed-tag protection for Jellyfin.",
   "guid": "cace56d8-9077-4ced-b014-a0d703d83876",
   "name": "FamilyGuard",
   "overview": "Local parental review and server-enforced profile protection for Jellyfin.",
   "owner": "Morgan",
   "targetAbi": "10.11.11.0",
-  "timestamp": "2026-11-27T18:45:00.0000000Z",
-  "version": "0.5.0.0",
+  "timestamp": "2026-11-28T12:00:00.0000000Z",
+  "version": "0.6.0.0",
   "status": "Active",
   "autoUpdate": false,
   "assemblies": []

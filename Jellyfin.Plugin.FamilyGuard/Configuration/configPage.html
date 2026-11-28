@@ -8,69 +8,72 @@
     <div id="FamilyGuardConfigPage" data-role="page" class="page type-interior pluginConfigurationPage">
         <div data-role="content">
             <div class="content-primary">
-                <h1>FamilyGuard</h1>
-                <div class="selectContainer">
-                    <label class="selectLabel" for="FamilyGuardLanguage" data-i18n="language">Language</label>
-                    <select is="emby-select" id="FamilyGuardLanguage" class="emby-select-withcolor emby-select" style="max-width:14em;">
-                        <option value="en">English</option>
+                <div style="display:flex;justify-content:space-between;gap:1em;align-items:start;flex-wrap:wrap;">
+                    <div>
+                        <h1 style="margin-bottom:.25em;">FamilyGuard</h1>
+                        <p id="FamilyGuardIntro" class="fieldDescription" style="max-width:52em;"></p>
+                    </div>
+                    <select id="FamilyGuardLanguage" class="emby-select" style="max-width:10em;">
                         <option value="fr">Français</option>
+                        <option value="en">English</option>
                     </select>
                 </div>
-                <p class="fieldDescription" data-i18n="intro">Local Jellyfin tag-based parental controls. Media is visible only after an explicit decision or an administrator-enabled safe rule.</p>
 
-                <h2 data-i18n="reviewQueue">Review queue</h2>
-                <div class="selectContainer">
-                    <label class="selectLabel" for="FamilyGuardProfile" data-i18n="protectedProfile">Protected profile</label>
-                    <select is="emby-select" id="FamilyGuardProfile" class="emby-select-withcolor emby-select"></select>
-                </div>
-                <div class="familyguard-actions" style="display:flex; gap:.75em; align-items:center; flex-wrap:wrap; margin:1.25em 0;">
-                    <span id="FamilyGuardCount" style="font-weight:600"></span>
-                    <button is="emby-button" type="button" id="FamilyGuardRefresh" class="raised emby-button"><span data-i18n="refresh">Refresh</span></button>
-                    <button is="emby-button" type="button" id="FamilyGuardApprove" class="raised emby-button"><span data-i18n="approveSelection">Approve selection</span></button>
-                    <button is="emby-button" type="button" id="FamilyGuardReject" class="raised emby-button"><span data-i18n="rejectSelection">Reject selection</span></button>
-                </div>
-                <div id="FamilyGuardEmpty" style="display:none; padding:1em 0;" data-i18n="emptyQueue">No media is awaiting a decision for this profile.</div>
-                <div id="FamilyGuardGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1em;"></div>
+                <section style="border:1px solid var(--theme-border-color);border-radius:.5em;padding:1em;margin:1.5em 0;background:var(--theme-card-background);">
+                    <div class="fieldDescription" id="FamilyGuardChooseChildLabel"></div>
+                    <select id="FamilyGuardProfile" class="emby-select" style="width:100%;max-width:28em;margin:.4em 0 1em;"></select>
+                    <div id="FamilyGuardStatus" style="display:flex;gap:.75em;flex-wrap:wrap;"></div>
+                </section>
 
-                <hr style="margin:2.5em 0;">
-                <h2 data-i18n="classifyRecent">Classify recent media</h2>
-                <p class="fieldDescription" data-i18n="classifyHelp">This action is manual and limited to recent media defined by the profile rules. Always preview first: no changes are made.</p>
-                <div style="display:flex;gap:.75em;flex-wrap:wrap;margin:1em 0 1.5em;">
-                    <button is="emby-button" type="button" id="FamilyGuardPreview" class="raised emby-button"><span data-i18n="preview">Preview</span></button>
-                    <button is="emby-button" type="button" id="FamilyGuardApplyScan" class="raised emby-button"><span data-i18n="applyRules">Classify with rules</span></button>
-                </div>
-                <section style="border:1px solid var(--theme-border-color);border-radius:.45em;padding:1em;margin:1em 0 2em;background:var(--theme-card-background);">
-                    <h3 style="margin-top:0" data-i18n="initializeLibrary">Initialize an existing library</h3>
-                    <p class="fieldDescription" data-i18n="initializeLibraryHelp">For a new child profile, review the whole existing movie and series library before applying. Safe matches follow the profile setting; uncertain media is sent to its review queue. Blocking genres remain hidden. The pass is capped at 1,000 media and can be repeated.</p>
+                <section>
+                    <h2 id="FamilyGuardStepOne"></h2>
+                    <p id="FamilyGuardScanHelp" class="fieldDescription"></p>
+                    <div style="display:flex;gap:.75em;flex-wrap:wrap;margin:1em 0;">
+                        <button is="emby-button" type="button" id="FamilyGuardPreviewLibrary" class="raised emby-button"><span id="FamilyGuardPreviewLibraryText"></span></button>
+                        <button is="emby-button" type="button" id="FamilyGuardApplyLibrary" class="raised emby-button"><span id="FamilyGuardApplyLibraryText"></span></button>
+                    </div>
+                    <div id="FamilyGuardScanResult" class="fieldDescription" style="display:none;border-left:3px solid var(--theme-accent-color);padding:.75em 1em;"></div>
+                </section>
+
+                <hr style="margin:2em 0;">
+                <section>
+                    <h2 id="FamilyGuardStepTwo"></h2>
+                    <p id="FamilyGuardQueueHelp" class="fieldDescription"></p>
+                    <div style="display:flex;gap:.75em;align-items:center;flex-wrap:wrap;margin:1em 0;">
+                        <strong id="FamilyGuardCount"></strong>
+                        <button is="emby-button" type="button" id="FamilyGuardRefresh" class="raised emby-button"><span id="FamilyGuardRefreshText"></span></button>
+                        <button is="emby-button" type="button" id="FamilyGuardApprove" class="raised emby-button"><span id="FamilyGuardApproveText"></span></button>
+                        <button is="emby-button" type="button" id="FamilyGuardReject" class="raised emby-button"><span id="FamilyGuardRejectText"></span></button>
+                    </div>
+                    <div id="FamilyGuardEmpty" style="display:none;padding:1em 0;" class="fieldDescription"></div>
+                    <div id="FamilyGuardGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1em;"></div>
+                </section>
+
+                <hr style="margin:2em 0;">
+                <section>
+                    <h2 id="FamilyGuardStepThree"></h2>
+                    <p id="FamilyGuardProtectionHelp" class="fieldDescription"></p>
+                    <div id="FamilyGuardNativeStatus" class="fieldDescription" style="margin:1em 0;"></div>
                     <div style="display:flex;gap:.75em;flex-wrap:wrap;">
-                        <button is="emby-button" type="button" id="FamilyGuardPreviewFullLibrary" class="raised emby-button"><span data-i18n="previewExistingLibrary">Preview existing library</span></button>
-                        <button is="emby-button" type="button" id="FamilyGuardInitializeLibrary" class="raised emby-button"><span data-i18n="initializeLibraryAction">Initialize this profile</span></button>
+                        <button is="emby-button" type="button" id="FamilyGuardCheckProtection" class="raised emby-button"><span id="FamilyGuardCheckProtectionText"></span></button>
+                        <button is="emby-button" type="button" id="FamilyGuardActivateProtection" class="raised emby-button"><span id="FamilyGuardActivateProtectionText"></span></button>
                     </div>
                 </section>
 
-                <hr style="margin:2.5em 0;">
-                <h2 data-i18n="profilesRules">Profiles and rules</h2>
-                <p class="fieldDescription" data-i18n="profilesHelp">Each profile corresponds to a Jellyfin user configured with its allowed tag in native parental controls. FamilyGuard only adds or removes the two tags below; it never changes files.</p>
-                <div id="FamilyGuardProfiles"></div>
-                <div style="display:flex;gap:.75em;flex-wrap:wrap;margin-top:1em;">
-                    <button is="emby-button" type="button" id="FamilyGuardAddProfile" class="raised emby-button"><span data-i18n="addProfile">Add a child profile</span></button>
-                    <button is="emby-button" type="button" id="FamilyGuardSaveConfig" class="raised emby-button"><span data-i18n="saveConfiguration">Save configuration</span></button>
-                </div>
+                <details style="margin-top:2.5em;border-top:1px solid var(--theme-border-color);padding-top:1.2em;">
+                    <summary id="FamilyGuardSettingsSummary" style="cursor:pointer;font-weight:600;"></summary>
+                    <p id="FamilyGuardSettingsHelp" class="fieldDescription"></p>
+                    <div id="FamilyGuardProfiles"></div>
+                    <div style="display:flex;gap:.75em;flex-wrap:wrap;margin-top:1em;">
+                        <button is="emby-button" type="button" id="FamilyGuardAddProfile" class="raised emby-button"><span id="FamilyGuardAddProfileText"></span></button>
+                        <button is="emby-button" type="button" id="FamilyGuardSaveConfig" class="raised emby-button"><span id="FamilyGuardSaveConfigText"></span></button>
+                    </div>
+                </details>
 
-                <hr style="margin:2.5em 0;">
-                <h2 data-i18n="nativeProtection">Native Jellyfin protection</h2>
-                <p class="fieldDescription" data-i18n="nativeProtectionHelp">Apply the selected profile's allowed tag directly to its linked Jellyfin account. This is enforced by the server on every authenticated client. Review the preview before applying; FamilyGuard preserves unrelated allowed tags and can remove only the tags it previously managed.</p>
-                <div id="FamilyGuardNativePolicy" class="fieldDescription" style="margin:1em 0;"></div>
-                <div style="display:flex;gap:.75em;flex-wrap:wrap;margin:1em 0 1.5em;">
-                    <button is="emby-button" type="button" id="FamilyGuardPreviewNativePolicy" class="raised emby-button"><span data-i18n="previewPolicy">Preview policy</span></button>
-                    <button is="emby-button" type="button" id="FamilyGuardApplyNativePolicy" class="raised emby-button"><span data-i18n="applyNativePolicy">Apply native protection</span></button>
-                    <button is="emby-button" type="button" id="FamilyGuardRestoreNativePolicy" class="raised emby-button"><span data-i18n="restoreNativePolicy">Remove FamilyGuard protection</span></button>
-                </div>
-
-                <hr style="margin:2.5em 0;">
-                <h2 data-i18n="decisionLog">Decision log</h2>
-                <p class="fieldDescription" data-i18n="journalHelp">The latest 500 FamilyGuard actions are kept locally in the plugin configuration.</p>
-                <div id="FamilyGuardJournal" style="overflow:auto;"></div>
+                <details style="margin-top:1.5em;border-top:1px solid var(--theme-border-color);padding-top:1.2em;">
+                    <summary id="FamilyGuardJournalSummary" style="cursor:pointer;font-weight:600;"></summary>
+                    <div id="FamilyGuardJournal" style="overflow:auto;margin-top:1em;"></div>
+                </details>
             </div>
         </div>
         <script type="text/javascript">
@@ -79,412 +82,220 @@
                 var page = document.querySelector('#FamilyGuardConfigPage');
                 var profileSelect = page.querySelector('#FamilyGuardProfile');
                 var grid = page.querySelector('#FamilyGuardGrid');
-                var empty = page.querySelector('#FamilyGuardEmpty');
-                var count = page.querySelector('#FamilyGuardCount');
                 var profilesHost = page.querySelector('#FamilyGuardProfiles');
-                var journalHost = page.querySelector('#FamilyGuardJournal');
-                var nativePolicyHost = page.querySelector('#FamilyGuardNativePolicy');
-                var languageSelect = page.querySelector('#FamilyGuardLanguage');
+                var language = localStorage.getItem('familyguard-language') || 'fr';
                 var config = {};
-                var items = [];
-                var jellyfinUsers = [];
-                var language = localStorage.getItem('familyguard-language') || (((navigator.language || '').toLowerCase().indexOf('fr') === 0) ? 'fr' : 'en');
-                var translations = {
-                    en: {
-                        language: 'Language', intro: 'Local Jellyfin tag-based parental controls. Media is visible only after an explicit decision or an administrator-enabled safe rule.',
-                        reviewQueue: 'Review queue', protectedProfile: 'Protected profile', refresh: 'Refresh', approveSelection: 'Approve selection', rejectSelection: 'Reject selection',
-                        emptyQueue: 'No media is awaiting a decision for this profile.', classifyRecent: 'Classify recent media', classifyHelp: 'This action is manual and limited to recent media defined by the profile rules. Always preview first: no changes are made.',
-                        preview: 'Preview', applyRules: 'Classify with rules', initializeLibrary: 'Initialize an existing library', initializeLibraryHelp: 'For a new child profile, review the whole existing movie and series library before applying. Safe matches follow the profile setting; uncertain media is sent to its review queue. Blocking genres remain hidden. The pass is capped at 1,000 media and can be repeated.', previewExistingLibrary: 'Preview existing library', initializeLibraryAction: 'Initialize this profile', profilesRules: 'Profiles and rules', profilesHelp: 'Each profile corresponds to a Jellyfin user configured with its allowed tag in native parental controls. FamilyGuard only adds or removes the two tags below; it never changes files.',
-                        addProfile: 'Add a child profile', saveConfiguration: 'Save configuration', decisionLog: 'Decision log', journalHelp: 'The latest 500 FamilyGuard actions are kept locally in the plugin configuration.',
-                        nativeProtection: 'Native Jellyfin protection', nativeProtectionHelp: 'Apply the selected profile’s allowed tag directly to its linked Jellyfin account. This is enforced by the server on every authenticated client. Review the preview before applying; FamilyGuard preserves unrelated allowed tags and can remove only the tags it previously managed.',
-                        previewPolicy: 'Preview policy', applyNativePolicy: 'Apply native protection', restoreNativePolicy: 'Remove FamilyGuard protection',
-                        agePreset: 'Age guidance preset', applyAgePreset: 'Use this age preset', customAgePreset: 'Custom rules', age34: 'Ages 3–4 · most restrictive', age56: 'Ages 5–6 · conservative', age79: 'Ages 7–9 · conservative', age1012: 'Ages 10–12 · conservative',
-                        age34Help: 'Only the youngest official ratings are preselected. Automatic approval stays off.', age56Help: 'Keeps ratings appropriate for younger children and sends uncertain media to review.', age79Help: 'Adds TV-Y7 but keeps manual review as the default.', age1012Help: 'A conservative starting point for older children; review remains required by default.', customAgeHelp: 'Keep your own rules. FamilyGuard does not infer a child’s age from media metadata.',
-                        newChildProfileName: 'New child', presetApplied: 'Age preset applied. Save the configuration, preview the native policy, then activate it.', initializeConfirm: 'Initialize the selected child profile from the existing library? First review the preview: this action writes only FamilyGuard tags.', scanLimit: 'The safety limit of 1,000 media was reached. Run it again to continue.', blockedCount: 'hidden by blocking rules'
-                    },
+                var users = [];
+                var queue = [];
+                var nativePreview = null;
+
+                var words = {
                     fr: {
-                        language: 'Langue', intro: 'Contrôle parental local par étiquettes Jellyfin. Un média n\'est visible qu\'après une décision explicite ou une règle sûre activée par l\'administrateur.',
-                        reviewQueue: 'File de validation', protectedProfile: 'Profil protégé', refresh: 'Actualiser', approveSelection: 'Autoriser la sélection', rejectSelection: 'Refuser la sélection',
-                        emptyQueue: 'Aucun média en attente pour ce profil.', classifyRecent: 'Classifier les nouveaux médias', classifyHelp: 'Cette action est manuelle et limitée aux médias récents définis dans les règles du profil. Commence toujours par une prévisualisation : rien n\'est alors modifié.',
-                        preview: 'Prévisualiser', applyRules: 'Classer selon les règles', initializeLibrary: 'Initialiser une bibliothèque existante', initializeLibraryHelp: 'Pour un nouveau profil enfant, examine toute la bibliothèque de films et séries avant application. Les correspondances sûres suivent le réglage du profil ; les médias incertains vont dans sa file de validation. Les genres bloquants restent masqués. Le passage est limité à 1 000 médias et peut être relancé.', previewExistingLibrary: 'Prévisualiser la bibliothèque existante', initializeLibraryAction: 'Initialiser ce profil', profilesRules: 'Profils et règles', profilesHelp: 'Chaque profil correspond à un utilisateur Jellyfin configuré avec son étiquette autorisée dans le contrôle parental natif. FamilyGuard ajoute ou retire uniquement les deux étiquettes indiquées ci-dessous ; il ne modifie jamais les fichiers.',
-                        addProfile: 'Ajouter un profil enfant', saveConfiguration: 'Enregistrer la configuration', decisionLog: 'Journal des décisions', journalHelp: 'Les 500 dernières actions de FamilyGuard sont conservées localement dans la configuration du plugin.',
-                        nativeProtection: 'Protection native Jellyfin', nativeProtectionHelp: 'Applique directement l’étiquette autorisée du profil sélectionné au compte Jellyfin associé. Cette protection est appliquée par le serveur sur tous les clients authentifiés. Consultez l’aperçu avant de confirmer : FamilyGuard conserve les autres étiquettes autorisées et peut retirer uniquement celles qu’il a lui-même gérées.',
-                        previewPolicy: 'Prévisualiser la politique', applyNativePolicy: 'Activer la protection native', restoreNativePolicy: 'Retirer la protection FamilyGuard',
-                        agePreset: 'Préréglage d’âge indicatif', applyAgePreset: 'Utiliser ce préréglage d’âge', customAgePreset: 'Règles personnalisées', age34: '3–4 ans · très restrictif', age56: '5–6 ans · prudent', age79: '7–9 ans · prudent', age1012: '10–12 ans · prudent',
-                        age34Help: 'Seules les classifications les plus jeunes sont présélectionnées. L’autorisation automatique reste désactivée.', age56Help: 'Conserve les classifications adaptées aux jeunes enfants et envoie les cas incertains en validation.', age79Help: 'Ajoute TV-Y7, mais conserve la validation manuelle par défaut.', age1012Help: 'Point de départ prudent pour les plus grands ; la validation reste requise par défaut.', customAgeHelp: 'Conserve tes règles. FamilyGuard ne déduit jamais l’âge d’un enfant à partir des métadonnées.',
-                        newChildProfileName: 'Nouvel enfant', presetApplied: 'Préréglage appliqué. Enregistre la configuration, prévisualise la politique native puis active-la.', initializeConfirm: 'Initialiser le profil enfant sélectionné à partir de la bibliothèque existante ? Consulte d’abord l’aperçu : cette action écrit uniquement des étiquettes FamilyGuard.', scanLimit: 'La limite de sécurité de 1 000 médias est atteinte. Relance l’action pour continuer.', blockedCount: 'masqués par les règles bloquantes'
+                        intro: 'Une protection parentale simple : FamilyGuard prépare une sélection, puis seul un parent autorise ce que l’enfant peut voir.',
+                        chooseChild: 'Profil enfant à gérer', noProfile: 'Aucun profil enfant. Ouvre « Ajouter ou modifier un profil enfant » pour commencer.',
+                        stepOne: '1. Préparer la sélection enfant', scanHelp: 'Le scan lit uniquement les genres déjà présents dans Jellyfin. Il ne crée pas de faux genres et ne modifie jamais les fichiers. Pour 3–4 ans, la sélection exige Animation + Familial/Family/Children/Kids.',
+                        previewLibrary: 'Voir ce qui serait sélectionné', applyLibrary: 'Mettre à jour la sélection', scanConfirm: 'Mettre à jour la sélection de ce profil ? Seuls les dessins animés et séries animées correspondant aux règles iront en attente. Les éléments hors périmètre resteront cachés.',
+                        stepTwo: '2. Valider les dessins animés proposés', queueHelp: 'Ces médias restent invisibles sur le profil enfant tant que tu ne les autorises pas. Vérifie les fiches une par une ou par petite sélection.',
+                        refresh: 'Actualiser', approve: 'Autoriser la sélection', reject: 'Laisser masquée', empty: 'Aucun média n’attend de décision pour ce profil.', awaiting: 'média(s) à examiner', selectOne: 'Sélectionne au moins un média.', approveConfirm: 'Autoriser les médias sélectionnés pour cet enfant ?', rejectConfirm: 'Laisser les médias sélectionnés masqués pour cet enfant ?',
+                        stepThree: '3. Vérifier la protection du compte enfant', protectionHelp: 'Cette étape active le filtre Jellyfin sur tous les lecteurs : navigateur, TV, tablette et téléphone. Le compte enfant ne voit que son étiquette autorisée.', checkProtection: 'Vérifier la protection', activateProtection: 'Activer la protection', protected: 'Protection active', needsProtection: 'Protection à activer', account: 'Compte', currentTags: 'Étiquettes autorisées', afterTags: 'Après application',
+                        settingsSummary: 'Ajouter ou modifier un profil enfant', settingsHelp: 'Crée un profil, associe le compte Jellyfin de l’enfant, choisis une tranche d’âge, puis enregistre. Les étiquettes techniques sont gérées automatiquement.',
+                        addProfile: 'Ajouter un profil enfant', save: 'Enregistrer les profils', remove: 'Supprimer ce profil et ses étiquettes', removeConfirm: 'Supprimer « {name} » ? FamilyGuard retirera uniquement ses deux étiquettes de ses films et séries, ainsi que son filtre du compte associé. Les autres profils, dont Shailie, ne seront pas modifiés. Attention : le compte supprimé ne sera plus protégé tant que le nouveau profil n’aura pas été recréé et activé.',
+                        childName: 'Nom du profil enfant', childAccount: 'Compte Jellyfin associé', age: 'Tranche d’âge', native: 'Protéger ce compte avec FamilyGuard', age34: '3–4 ans · dessins animés stricts', age56: '5–6 ans · prudent', age79: '7–9 ans · prudent', age1012: '10–12 ans · prudent', custom: 'Règles personnalisées',
+                        technical: 'Réglages avancés', allowedTag: 'Étiquette autorisée', reviewTag: 'Étiquette à vérifier', automatic: 'Autoriser automatiquement les correspondances avec classification d’âge fiable', advancedHelp: 'Ne modifie ces champs que si tu sais précisément pourquoi. Sans classification d’âge fiable, FamilyGuard demande toujours une validation parentale.',
+                        journal: 'Journal des décisions', noJournal: 'Aucune décision enregistrée.', missing: 'métadonnées incomplètes', childScope: 'dans le périmètre enfant', outside: 'hors périmètre enfant', blocked: 'écartés par les genres bloqués', cleaned: 'anciennes étiquettes à vérifier retirées', updated: 'étiquettes mises à jour', considered: 'médias analysés', safe: 'avec une classification d’âge compatible',
+                        scanPreview: 'Aucune étiquette n’a été modifiée.', scanApplied: 'La sélection a été mise à jour.', deleteDone: 'Profil supprimé : {count} média(s) nettoyé(s).', saved: 'Configuration enregistrée.', unknownAccount: 'Aucun compte associé', details: 'Détails', type: 'Type', year: 'Année', rating: 'Âge', genres: 'Genres', noRating: 'non renseigné', noGenres: 'non renseigné'
+                    },
+                    en: {
+                        intro: 'Simple parental protection: FamilyGuard prepares a selection, then only a parent decides what a child can watch.',
+                        chooseChild: 'Child profile to manage', noProfile: 'No child profile yet. Open “Add or edit a child profile” to begin.',
+                        stepOne: '1. Prepare the child selection', scanHelp: 'The scan reads only genres already stored in Jellyfin. It never invents genres and never changes media files. For ages 3–4, the scope requires Animation + Family/Children.',
+                        previewLibrary: 'Preview child selection', applyLibrary: 'Update child selection', scanConfirm: 'Update this child selection? Only animated movies and series that match the rules will await review. Everything outside the scope stays hidden.',
+                        stepTwo: '2. Review suggested animated media', queueHelp: 'These media remain hidden from the child profile until you allow them. Check cards individually or in small selections.',
+                        refresh: 'Refresh', approve: 'Allow selected', reject: 'Keep hidden', empty: 'No media is waiting for a decision for this profile.', awaiting: 'media to review', selectOne: 'Select at least one media item.', approveConfirm: 'Allow the selected media for this child?', rejectConfirm: 'Keep the selected media hidden for this child?',
+                        stepThree: '3. Check the child account protection', protectionHelp: 'This enables Jellyfin filtering on every client: browser, TV, tablet and phone. The child account sees only its allowed tag.', checkProtection: 'Check protection', activateProtection: 'Activate protection', protected: 'Protection active', needsProtection: 'Protection needs activation', account: 'Account', currentTags: 'Current allowed tags', afterTags: 'After applying',
+                        settingsSummary: 'Add or edit a child profile', settingsHelp: 'Create a profile, link the child Jellyfin account, choose an age range, then save. Technical tags are handled automatically.',
+                        addProfile: 'Add a child profile', save: 'Save profiles', remove: 'Delete this profile and its tags', removeConfirm: 'Delete “{name}”? FamilyGuard will remove only its two tags from movies and series and its filter from the linked account. Other profiles will not be changed. Warning: the deleted account is not protected until its replacement profile is created and activated.',
+                        childName: 'Child profile name', childAccount: 'Linked Jellyfin account', age: 'Age range', native: 'Protect this account with FamilyGuard', age34: 'Ages 3–4 · strict animation', age56: 'Ages 5–6 · conservative', age79: 'Ages 7–9 · conservative', age1012: 'Ages 10–12 · conservative', custom: 'Custom rules',
+                        technical: 'Advanced settings', allowedTag: 'Allowed tag', reviewTag: 'Review tag', automatic: 'Automatically allow matches with a reliable age rating', advancedHelp: 'Change these values only when you know why. Without reliable age ratings, FamilyGuard always asks for a parent decision.',
+                        journal: 'Decision log', noJournal: 'No decision recorded.', missing: 'incomplete metadata', childScope: 'inside child scope', outside: 'outside child scope', blocked: 'excluded by blocked genres', cleaned: 'old review tags removed', updated: 'tags updated', considered: 'media scanned', safe: 'with a compatible age rating',
+                        scanPreview: 'No tags were changed.', scanApplied: 'The selection has been updated.', deleteDone: 'Profile deleted: {count} media item(s) cleaned.', saved: 'Configuration saved.', unknownAccount: 'No linked account', details: 'Details', type: 'Type', year: 'Year', rating: 'Rating', genres: 'Genres', noRating: 'not set', noGenres: 'not set'
                     }
                 };
 
-                function t(key) { return translations[language][key] || translations.en[key] || key; }
-                function applyLanguage() {
-                    document.documentElement.lang = language;
-                    languageSelect.value = language;
-                    Array.prototype.slice.call(page.querySelectorAll('[data-i18n]')).forEach(function (element) { element.textContent = t(element.dataset.i18n); });
-                }
-                function localizedMarkup(markup) {
-                    if (language !== 'en') { return markup; }
-                    [
-                        ['Aucun profil configuré. Ajoute-en un, puis associe son étiquette autorisée au compte enfant dans Jellyfin.', 'No profile is configured. Add one, then allow its tag for the child account in Jellyfin.'],
-                        ['Profil ', 'Profile '], ['Retirer', 'Remove'], ['Nom affiché du profil', 'Profile display name'], ['Compte Jellyfin associé', 'Linked Jellyfin account'],
-                        ['Préréglage d’âge indicatif', 'Age guidance preset'], ['Étiquette autorisée', 'Allowed tag'], ['Étiquette à vérifier', 'Review tag'], ['Règles de classification manuelle', 'Manual classification rules'],
-                        ['Activer la protection native par étiquette', 'Enable native tag protection'], ['(aperçu et confirmation requis)', '(preview and confirmation required)'],
-                        ['Activer les règles pour ce profil', 'Enable rules for this profile'], ['Autoriser automatiquement les correspondances sûres', 'Automatically approve safe matches'],
-                        ['(désactivé = elles vont d’abord dans la file)', '(disabled = they are sent to the queue first)'], ['Films', 'Movies'], ['Séries', 'Series'],
-                        ['Période analysée (1 à 90 jours)', 'Scan window (1 to 90 days)'], ['Classements acceptés, séparés par des virgules', 'Accepted ratings, comma-separated'],
-                        ['Groupes de genres requis : « ; » = ET, « | » = OU', 'Required genre groups: “;” = AND, “|” = OR'], ['Exemple sûr : Animation; Familial|Family|Children|Kids', 'Safe example: Animation; Family|Children|Kids'],
-                        ['Genres bloquants, séparés par des virgules', 'Blocking genres, comma-separated'], ['Aucune décision enregistrée pour ce profil.', 'No decision has been recorded for this profile.'],
-                        ['<th>Date</th><th>Média</th><th>Décision</th><th>Source</th>', '<th>Date</th><th>Media</th><th>Decision</th><th>Source</th>' ]
-                    ].forEach(function (pair) { markup = markup.split(pair[0]).join(pair[1]); });
-                    return markup;
-                }
-
-                function esc(value) {
-                    return String(value || '').replace(/[&<>"']/g, function (character) {
-                        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[character];
-                    });
-                }
-                function value(object, pascal, camel, fallback) { return object && (object[pascal] !== undefined ? object[pascal] : (object[camel] !== undefined ? object[camel] : fallback)); }
+                function t(key) { return (words[language] || words.fr)[key] || key; }
+                function esc(value) { return String(value == null ? '' : value).replace(/[&<>'"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[c]; }); }
                 function list(value) { return Array.isArray(value) ? value : []; }
-                function uniqueList(values) {
-                    var seen = {};
-                    return list(values).map(function (item) { return String(item || '').trim(); }).filter(function (item) {
-                        var key = item.toLocaleLowerCase();
-                        if (!item || seen[key]) { return false; }
-                        seen[key] = true;
-                        return true;
-                    });
-                }
-                function csv(values) { return uniqueList(values).join(', '); }
-                function toList(text) { return uniqueList(String(text || '').split(',')); }
-                function toGroups(text) { return uniqueList(String(text || '').split(';')); }
-                function agePreset(key) {
-                    var presets = {
-                        '3-4': { label: 'age34', help: 'age34Help', ratings: ['G', 'TV-G', 'TV-Y', 'TP', 'FR-TP', 'FR-U'] },
-                        '5-6': { label: 'age56', help: 'age56Help', ratings: ['G', 'TV-G', 'TV-Y', 'TP', 'FR-TP', 'FR-U'] },
-                        '7-9': { label: 'age79', help: 'age79Help', ratings: ['G', 'TV-G', 'TV-Y', 'TV-Y7', 'TP', 'FR-TP', 'FR-U'] },
-                        '10-12': { label: 'age1012', help: 'age1012Help', ratings: ['G', 'TV-G', 'TV-Y', 'TV-Y7', 'TP', 'FR-TP', 'FR-U'] },
-                        custom: { label: 'customAgePreset', help: 'customAgeHelp', ratings: ['G', 'TV-G', 'TV-Y', 'TP', 'FR-TP', 'FR-U'] }
-                    };
-                    return presets[key] || presets.custom;
-                }
-                function defaultRules(presetKey) {
-                    var preset = agePreset(presetKey || 'custom');
-                    return { Enabled: true, AutoApproveSafeMatches: false, IncludeMovies: true, IncludeSeries: true, LookbackDays: 14,
-                        AllowedRatings: preset.ratings.slice(),
-                        RequiredGenreGroups: ['Animation|Familial|Family|Children|Kids'],
+                function value(object, upper, lower, fallback) { if (!object) { return fallback; } return object[upper] !== undefined ? object[upper] : (object[lower] !== undefined ? object[lower] : fallback); }
+                function unique(values) { var seen = {}; return list(values).map(function (v) { return String(v || '').trim(); }).filter(function (v) { var k = v.toLowerCase(); if (!v || seen[k]) { return false; } seen[k] = true; return true; }); }
+                function profiles() { return list(value(config, 'Profiles', 'profiles', [])); }
+                function setProfiles(next) { config.Profiles = next; config.profiles = next; }
+                function selectedProfile() { return profiles().filter(function (p) { return String(value(p, 'Name', 'name', '')).toLowerCase() === String(profileSelect.value || '').toLowerCase(); })[0] || null; }
+                function profileName(profile) { return value(profile, 'Name', 'name', ''); }
+                function profileValue(profile, upper, lower) { return value(profile, upper, lower, ''); }
+                function rules(profile) { return value(profile, 'Rules', 'rules', {}) || {}; }
+                function presetRules(key) {
+                    var ratings = ['G', 'TV-G', 'TV-Y', 'TP', 'FR-TP', 'FR-U'];
+                    if (key === '7-9' || key === '10-12') { ratings.push('TV-Y7'); }
+                    return { Enabled: true, AutoApproveSafeMatches: false, IncludeMovies: true, IncludeSeries: true, LookbackDays: 14, AllowedRatings: ratings,
+                        RequiredGenreGroups: (key === '3-4' || key === '5-6') ? ['Animation', 'Familial|Family|Children|Kids'] : ['Animation|Familial|Family|Children|Kids'],
                         BlockedGenres: ['Action', 'Crime', 'Horreur', 'Horror', 'Mystère', 'Mystery', 'Thriller'] };
                 }
-                function agePresetOptions(selected) {
-                    return ['3-4', '5-6', '7-9', '10-12', 'custom'].map(function (key) {
-                        return '<option value="' + key + '"' + (key === selected ? ' selected' : '') + '>' + esc(t(agePreset(key).label)) + '</option>';
-                    }).join('');
+                function slug(text) { return String(text || 'child').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'child'; }
+                function imageUrl(item) { try { return ApiClient.getImageUrl(item.Id || item.id, { type: 'Primary', width: 300 }); } catch (e) { return ''; } }
+                function localizedStaticText() {
+                    page.querySelector('#FamilyGuardIntro').textContent = t('intro');
+                    page.querySelector('#FamilyGuardChooseChildLabel').textContent = t('chooseChild');
+                    page.querySelector('#FamilyGuardStepOne').textContent = t('stepOne');
+                    page.querySelector('#FamilyGuardScanHelp').textContent = t('scanHelp');
+                    page.querySelector('#FamilyGuardPreviewLibraryText').textContent = t('previewLibrary');
+                    page.querySelector('#FamilyGuardApplyLibraryText').textContent = t('applyLibrary');
+                    page.querySelector('#FamilyGuardStepTwo').textContent = t('stepTwo');
+                    page.querySelector('#FamilyGuardQueueHelp').textContent = t('queueHelp');
+                    page.querySelector('#FamilyGuardRefreshText').textContent = t('refresh');
+                    page.querySelector('#FamilyGuardApproveText').textContent = t('approve');
+                    page.querySelector('#FamilyGuardRejectText').textContent = t('reject');
+                    page.querySelector('#FamilyGuardStepThree').textContent = t('stepThree');
+                    page.querySelector('#FamilyGuardProtectionHelp').textContent = t('protectionHelp');
+                    page.querySelector('#FamilyGuardCheckProtectionText').textContent = t('checkProtection');
+                    page.querySelector('#FamilyGuardActivateProtectionText').textContent = t('activateProtection');
+                    page.querySelector('#FamilyGuardSettingsSummary').textContent = t('settingsSummary');
+                    page.querySelector('#FamilyGuardSettingsHelp').textContent = t('settingsHelp');
+                    page.querySelector('#FamilyGuardAddProfileText').textContent = t('addProfile');
+                    page.querySelector('#FamilyGuardSaveConfigText').textContent = t('save');
+                    page.querySelector('#FamilyGuardJournalSummary').textContent = t('journal');
                 }
-                function normalProfile(profile) {
-                    var agePresetKey = value(profile, 'AgePreset', 'agePreset', 'custom');
-                    var rules = value(profile, 'Rules', 'rules', {});
-                    var defaults = defaultRules(agePresetKey);
-                    return {
-                        Name: value(profile, 'Name', 'name', ''),
-                        AgePreset: agePresetKey,
-                        UserName: value(profile, 'UserName', 'userName', ''),
-                        UserId: value(profile, 'UserId', 'userId', ''),
-                        AllowedTag: value(profile, 'AllowedTag', 'allowedTag', ''),
-                        ReviewTag: value(profile, 'ReviewTag', 'reviewTag', ''),
-                        NativeTagProtectionEnabled: value(profile, 'NativeTagProtectionEnabled', 'nativeTagProtectionEnabled', false),
-                        ManagedAllowedTags: uniqueList(value(profile, 'ManagedAllowedTags', 'managedAllowedTags', [])),
-                        Rules: {
-                            Enabled: value(rules, 'Enabled', 'enabled', defaults.Enabled),
-                            AutoApproveSafeMatches: value(rules, 'AutoApproveSafeMatches', 'autoApproveSafeMatches', defaults.AutoApproveSafeMatches),
-                            IncludeMovies: value(rules, 'IncludeMovies', 'includeMovies', defaults.IncludeMovies),
-                            IncludeSeries: value(rules, 'IncludeSeries', 'includeSeries', defaults.IncludeSeries),
-                            LookbackDays: value(rules, 'LookbackDays', 'lookbackDays', defaults.LookbackDays),
-                            AllowedRatings: uniqueList(value(rules, 'AllowedRatings', 'allowedRatings', defaults.AllowedRatings)),
-                            RequiredGenreGroups: uniqueList(value(rules, 'RequiredGenreGroups', 'requiredGenreGroups', defaults.RequiredGenreGroups)),
-                            BlockedGenres: uniqueList(value(rules, 'BlockedGenres', 'blockedGenres', defaults.BlockedGenres))
-                        }
-                    };
-                }
-                function profiles() { return list(value(config, 'Profiles', 'profiles', [])).map(normalProfile); }
-                function setProfiles(next) { config.Profiles = next; delete config.profiles; }
-                function checked(value) { return value ? ' checked' : ''; }
-                function userOptions(profile) {
-                    var selected = profile.UserId || '';
-                    return '<option value="">' + esc(language === 'fr' ? 'Sélectionner un compte Jellyfin…' : 'Select a Jellyfin account…') + '</option>'
-                        + jellyfinUsers.map(function (user) {
-                            var label = user.name || user.Name;
-                            var id = user.id || user.Id;
-                            var administrator = user.isAdministrator || user.IsAdministrator;
-                            var disabled = user.isDisabled || user.IsDisabled;
-                            if (administrator) { label += language === 'fr' ? ' (administrateur)' : ' (administrator)'; }
-                            if (disabled) { label += language === 'fr' ? ' (désactivé)' : ' (disabled)'; }
-                            return '<option value="' + esc(id) + '"' + (id === selected ? ' selected' : '') + '>' + esc(label) + '</option>';
-                        }).join('');
-                }
-                function profileCard(profile, index) {
-                    var r = profile.Rules;
-                    var preset = agePreset(profile.AgePreset);
-                    return '<section data-profile-index="' + index + '" style="border:1px solid var(--theme-border-color);border-radius:.45em;padding:1em;margin:1em 0;background:var(--theme-card-background);">'
-                        + '<div style="display:flex;justify-content:space-between;gap:1em;align-items:center"><h3 style="margin:0">Profil ' + (index + 1) + '</h3><button is="emby-button" type="button" class="raised emby-button familyguard-remove-profile" data-index="' + index + '"><span>Retirer</span></button></div>'
-                        + '<div class="inputContainer"><input class="emby-input" data-field="name" value="' + esc(profile.Name) + '" required><label class="inputLabel">Nom affiché du profil</label></div>'
-                        + '<div class="selectContainer"><label class="selectLabel" for="FamilyGuardAge-' + index + '">Préréglage d’âge indicatif</label><select is="emby-select" id="FamilyGuardAge-' + index + '" class="emby-select-withcolor emby-select" data-field="agePreset">' + agePresetOptions(profile.AgePreset) + '</select></div>'
-                        + '<div class="fieldDescription" style="margin:-.5em 0 .75em">' + esc(t(preset.help)) + '</div>'
-                        + '<button is="emby-button" type="button" class="raised emby-button familyguard-apply-age-preset" data-index="' + index + '"><span>' + esc(t('applyAgePreset')) + '</span></button>'
-                        + '<div class="selectContainer"><label class="selectLabel" for="FamilyGuardUser-' + index + '">Compte Jellyfin associé</label><select is="emby-select" id="FamilyGuardUser-' + index + '" class="emby-select-withcolor emby-select" data-field="userId">' + userOptions(profile) + '</select></div>'
-                        + '<div class="inputContainer"><input class="emby-input" data-field="allowedTag" value="' + esc(profile.AllowedTag) + '" required><label class="inputLabel">Étiquette autorisée</label></div>'
-                        + '<div class="inputContainer"><input class="emby-input" data-field="reviewTag" value="' + esc(profile.ReviewTag) + '" required><label class="inputLabel">Étiquette à vérifier</label></div>'
-                        + '<label style="display:block;margin:.75em 0"><input type="checkbox" data-field="nativeTagProtection"' + checked(profile.NativeTagProtectionEnabled) + '> Activer la protection native par étiquette <span class="fieldDescription">(aperçu et confirmation requis)</span></label>'
-                        + '<h4>Règles de classification manuelle</h4>'
-                        + '<label style="display:block;margin:.6em 0"><input type="checkbox" data-field="enabled"' + checked(r.Enabled) + '> Activer les règles pour ce profil</label>'
-                        + '<label style="display:block;margin:.6em 0"><input type="checkbox" data-field="autoApprove"' + checked(r.AutoApproveSafeMatches) + '> Autoriser automatiquement les correspondances sûres <span class="fieldDescription">(désactivé = elles vont d’abord dans la file)</span></label>'
-                        + '<label style="display:inline-block;margin:.4em 1em .6em 0"><input type="checkbox" data-field="movies"' + checked(r.IncludeMovies) + '> Films</label>'
-                        + '<label style="display:inline-block;margin:.4em 0 .6em"><input type="checkbox" data-field="series"' + checked(r.IncludeSeries) + '> Séries</label>'
-                        + '<div class="inputContainer"><input type="number" min="1" max="90" class="emby-input" data-field="lookback" value="' + esc(r.LookbackDays) + '"><label class="inputLabel">Période analysée (1 à 90 jours)</label></div>'
-                        + '<div class="inputContainer"><input class="emby-input" data-field="ratings" value="' + esc(csv(r.AllowedRatings)) + '"><label class="inputLabel">Classements acceptés, séparés par des virgules</label></div>'
-                        + '<div class="inputContainer"><input class="emby-input" data-field="genreGroups" value="' + esc(r.RequiredGenreGroups.join('; ')) + '"><label class="inputLabel">Groupes de genres requis : « ; » = ET, « | » = OU</label><div class="fieldDescription">Exemple sûr : Animation; Familial|Family|Children|Kids</div></div>'
-                        + '<div class="inputContainer"><input class="emby-input" data-field="blockedGenres" value="' + esc(csv(r.BlockedGenres)) + '"><label class="inputLabel">Genres bloquants, séparés par des virgules</label></div>'
-                        + '</section>';
-                }
-                function renderProfiles() { profilesHost.innerHTML = localizedMarkup(profiles().map(profileCard).join('') || '<p class="fieldDescription">Aucun profil configuré. Ajoute-en un, puis associe son étiquette autorisée au compte enfant dans Jellyfin.</p>'); }
-                function rebuildProfileSelect() {
-                    var chosen = profileSelect.value;
+                function ageOptions(selected) { return [['3-4','age34'],['5-6','age56'],['7-9','age79'],['10-12','age1012'],['custom','custom']].map(function (entry) { return '<option value="' + entry[0] + '"' + (entry[0] === selected ? ' selected' : '') + '>' + esc(t(entry[1])) + '</option>'; }).join(''); }
+                function userOptions(selected) { return '<option value="">' + esc(t('unknownAccount')) + '</option>' + users.map(function (user) { var id = value(user, 'Id', 'id', ''); return '<option value="' + esc(id) + '"' + (id === selected ? ' selected' : '') + '>' + esc(value(user, 'Name', 'name', '')) + '</option>'; }).join(''); }
+                function renderProfiles() {
                     var all = profiles();
-                    profileSelect.innerHTML = all.map(function (profile) { return '<option value="' + esc(profile.Name) + '">' + esc(profile.Name) + '</option>'; }).join('');
-                    if (all.some(function (profile) { return profile.Name === chosen; })) { profileSelect.value = chosen; }
+                    profilesHost.innerHTML = all.map(function (profile, index) {
+                        var r = rules(profile); var name = profileName(profile); var age = profileValue(profile, 'AgePreset', 'agePreset') || '3-4';
+                        return '<section data-profile-index="' + index + '" style="border:1px solid var(--theme-border-color);border-radius:.45em;padding:1em;margin:1em 0;background:var(--theme-card-background);">'
+                            + '<div class="fieldDescription">' + esc(t('childName')) + '</div><input class="emby-input" data-field="name" value="' + esc(name) + '" style="width:100%;">'
+                            + '<div class="fieldDescription" style="margin-top:1em;">' + esc(t('childAccount')) + '</div><select class="emby-select" data-field="userId" style="width:100%;">' + userOptions(profileValue(profile, 'UserId', 'userId')) + '</select>'
+                            + '<div class="fieldDescription" style="margin-top:1em;">' + esc(t('age')) + '</div><select class="emby-select" data-field="agePreset" style="width:100%;">' + ageOptions(age) + '</select>'
+                            + '<label style="display:block;margin:1em 0;"><input type="checkbox" data-field="native"' + (value(profile, 'NativeTagProtectionEnabled', 'nativeTagProtectionEnabled', false) ? ' checked' : '') + '> ' + esc(t('native')) + '</label>'
+                            + '<details><summary style="cursor:pointer;">' + esc(t('technical')) + '</summary><p class="fieldDescription">' + esc(t('advancedHelp')) + '</p>'
+                            + '<div class="fieldDescription">' + esc(t('allowedTag')) + '</div><input class="emby-input" data-field="allowedTag" value="' + esc(profileValue(profile, 'AllowedTag', 'allowedTag')) + '" style="width:100%;">'
+                            + '<div class="fieldDescription" style="margin-top:.75em;">' + esc(t('reviewTag')) + '</div><input class="emby-input" data-field="reviewTag" value="' + esc(profileValue(profile, 'ReviewTag', 'reviewTag')) + '" style="width:100%;">'
+                            + '<label style="display:block;margin:1em 0;"><input type="checkbox" data-field="automatic"' + (value(r, 'AutoApproveSafeMatches', 'autoApproveSafeMatches', false) ? ' checked' : '') + '> ' + esc(t('automatic')) + '</label></details>'
+                            + '<button is="emby-button" type="button" class="raised emby-button familyguard-delete-profile" data-index="' + index + '" style="margin-top:1em;"><span>' + esc(t('remove')) + '</span></button></section>';
+                    }).join('') || '<p class="fieldDescription">' + esc(t('noProfile')) + '</p>';
                 }
-                function selectedIds() { return Array.prototype.slice.call(grid.querySelectorAll('input[data-id]:checked')).map(function (input) { return input.dataset.id; }); }
+                function renderProfileSelect() {
+                    var previous = profileSelect.value;
+                    profileSelect.innerHTML = profiles().map(function (profile) { var name = profileName(profile); return '<option value="' + esc(name) + '">' + esc(name) + '</option>'; }).join('');
+                    if (previous && profiles().some(function (p) { return profileName(p) === previous; })) { profileSelect.value = previous; }
+                    renderStatus();
+                }
+                function renderStatus() {
+                    var profile = selectedProfile();
+                    var target = page.querySelector('#FamilyGuardStatus');
+                    if (!profile) { target.innerHTML = '<span class="fieldDescription">' + esc(t('noProfile')) + '</span>'; return; }
+                    var linked = profileValue(profile, 'UserName', 'userName') || t('unknownAccount');
+                    var age = profileValue(profile, 'AgePreset', 'agePreset') || '3-4';
+                    var protection = value(profile, 'NativeTagProtectionEnabled', 'nativeTagProtectionEnabled', false) ? t('protected') : t('needsProtection');
+                    target.innerHTML = '<span style="padding:.35em .6em;border-radius:.35em;background:var(--theme-card-background);">' + esc(t('account')) + ' : <strong>' + esc(linked) + '</strong></span>'
+                        + '<span style="padding:.35em .6em;border-radius:.35em;background:var(--theme-card-background);"><strong>' + esc(age) + '</strong></span>'
+                        + '<span style="padding:.35em .6em;border-radius:.35em;background:var(--theme-card-background);">' + esc(protection) + '</span>';
+                }
                 function renderQueue() {
-                    grid.innerHTML = items.map(function (item) {
-                        var details = [item.type || item.Type, item.year || item.Year, item.rating || item.Rating].filter(Boolean).join(' · ');
-                        var genres = (item.genres || item.Genres || []).join(', ');
-                        var title = item.name || item.Name;
-                        var id = item.id || item.Id;
+                    page.querySelector('#FamilyGuardCount').textContent = queue.length + ' ' + t('awaiting');
+                    page.querySelector('#FamilyGuardEmpty').style.display = queue.length ? 'none' : 'block';
+                    page.querySelector('#FamilyGuardEmpty').textContent = t('empty');
+                    grid.innerHTML = queue.map(function (item) {
+                        var id = value(item, 'Id', 'id', ''); var name = value(item, 'Name', 'name', ''); var genres = list(value(item, 'Genres', 'genres', [])); var poster = imageUrl(item);
                         return '<article style="border:1px solid var(--theme-border-color);border-radius:.4em;overflow:hidden;background:var(--theme-card-background);">'
-                            + '<img loading="lazy" alt="" style="display:block;width:100%;aspect-ratio:2/3;object-fit:cover;background:#222" src="' + ApiClient.getUrl('Items/' + encodeURIComponent(id) + '/Images/Primary?maxWidth=360') + '">'
-                            + '<div style="padding:.75em"><label style="display:flex;gap:.5em;align-items:flex-start"><input type="checkbox" data-id="' + esc(id) + '"><span style="font-weight:600">' + esc(title) + '</span></label>'
-                            + '<div class="fieldDescription" style="margin-top:.45em">' + esc(details) + '</div><div class="fieldDescription">' + esc(genres) + '</div>'
-                            + (item.overview || item.Overview ? '<p style="font-size:.9em;line-height:1.35;max-height:5.5em;overflow:hidden">' + esc(item.overview || item.Overview) + '</p>' : '') + '</div></article>';
+                            + (poster ? '<img src="' + esc(poster) + '" alt="" style="width:100%;aspect-ratio:2/3;object-fit:cover;display:block;">' : '')
+                            + '<div style="padding:.75em;"><label style="display:flex;gap:.5em;align-items:start;"><input type="checkbox" class="familyguard-item" value="' + esc(id) + '"><strong>' + esc(name) + '</strong></label>'
+                            + '<div class="fieldDescription" style="margin-top:.5em;">' + esc(value(item, 'Type', 'type', '')) + (value(item, 'Year', 'year', '') ? ' · ' + esc(value(item, 'Year', 'year', '')) : '') + '</div>'
+                            + '<div class="fieldDescription">' + esc(t('rating')) + ' : ' + esc(value(item, 'Rating', 'rating', '') || t('noRating')) + '</div>'
+                            + '<div class="fieldDescription">' + esc(genres.join(', ') || t('noGenres')) + '</div></div></article>';
                     }).join('');
-                    empty.style.display = items.length ? 'none' : 'block';
-                    count.textContent = language === 'fr' ? items.length + ' média' + (items.length > 1 ? 's' : '') + ' à vérifier' : items.length + ' media awaiting review';
-                }
-                function loadQueue() {
-                    if (!profileSelect.value) { items = []; renderQueue(); return Promise.resolve(); }
-                    Dashboard.showLoadingMsg();
-                    return ApiClient.ajax({ type: 'GET', dataType: 'json', url: ApiClient.getUrl('FamilyGuard/Queue?profile=' + encodeURIComponent(profileSelect.value)) }).then(function (data) {
-                        items = data.items || data.Items || []; renderQueue();
-                    }).catch(function () { Dashboard.alert('Impossible de charger la file FamilyGuard.'); }).finally(function () { Dashboard.hideLoadingMsg(); });
                 }
                 function renderJournal(entries) {
-                    var rows = (entries || []).map(function (entry) {
-                        var when = entry.createdUtc || entry.CreatedUtc;
-                        return '<tr><td>' + esc(when ? new Date(when).toLocaleString() : '') + '</td><td>' + esc(entry.itemName || entry.ItemName) + '</td><td>' + esc(entry.action || entry.Action) + '</td><td>' + esc(entry.source || entry.Source) + '</td></tr>';
-                    }).join('');
-                    journalHost.innerHTML = localizedMarkup(rows ? '<table class="tbl"><thead><tr><th>Date</th><th>Média</th><th>Décision</th><th>Source</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="fieldDescription">Aucune décision enregistrée pour ce profil.</p>');
+                    var rows = list(entries).map(function (entry) { return '<tr><td style="padding:.4em;white-space:nowrap;">' + esc(String(value(entry,'CreatedUtc','createdUtc','')).replace('T',' ').slice(0,16)) + '</td><td style="padding:.4em;">' + esc(value(entry,'ItemName','itemName','')) + '</td><td style="padding:.4em;">' + esc(value(entry,'Action','action','')) + '</td><td style="padding:.4em;">' + esc(value(entry,'Details','details','')) + '</td></tr>'; }).join('');
+                    page.querySelector('#FamilyGuardJournal').innerHTML = rows ? '<table style="width:100%;border-collapse:collapse;"><thead><tr><th></th><th></th><th></th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="fieldDescription">' + esc(t('noJournal')) + '</p>';
+                }
+                function loadQueue() {
+                    var profile = selectedProfile(); if (!profile) { queue = []; renderQueue(); return Promise.resolve(); }
+                    return ApiClient.ajax({ type: 'GET', dataType: 'json', url: ApiClient.getUrl('FamilyGuard/Queue?profile=' + encodeURIComponent(profileName(profile)) ) }).then(function (payload) { queue = list(value(payload, 'Items', 'items', [])); renderQueue(); });
                 }
                 function loadJournal() {
-                    if (!profileSelect.value) { journalHost.innerHTML = ''; return Promise.resolve(); }
-                    return ApiClient.ajax({ type: 'GET', dataType: 'json', url: ApiClient.getUrl('FamilyGuard/Journal?profile=' + encodeURIComponent(profileSelect.value) + '&take=100') }).then(function (entries) {
-                        renderJournal(entries);
-                    }).catch(function () {
-                        if (!journalHost.innerHTML) { journalHost.innerHTML = '<p class="fieldDescription">Impossible d’actualiser le journal.</p>'; }
-                    });
+                    var profile = selectedProfile(); if (!profile) { renderJournal([]); return Promise.resolve(); }
+                    return ApiClient.ajax({ type: 'GET', dataType: 'json', url: ApiClient.getUrl('FamilyGuard/Journal?profile=' + encodeURIComponent(profileName(profile)) + '&take=100') }).then(renderJournal);
                 }
-                function normalizeNativePolicyPreview(preview) {
-                    var candidates = preview && typeof preview === 'object'
-                        ? [preview, preview.responseJSON, preview.response, preview.data, preview.body, preview.responseText, preview.text]
-                        : [preview];
-                    for (var index = 0; index < candidates.length; index++) {
-                        var candidate = candidates[index];
-                        if (typeof candidate === 'string') {
-                            try { candidate = JSON.parse(candidate); } catch (error) { continue; }
-                        }
-                        if (candidate && typeof candidate === 'object'
-                            && (candidate.Profile !== undefined || candidate.profile !== undefined || candidate.Warning !== undefined || candidate.warning !== undefined)) {
-                            return candidate;
-                        }
-                    }
-                    return null;
+                function nativeLines(preview) {
+                    if (!preview) { return t('needsProtection'); }
+                    var warning = value(preview,'Warning','warning','');
+                    if (warning) { return warning; }
+                    return t('account') + ' : ' + (value(preview,'UserName','userName','') || t('unknownAccount')) + ' · ' + t('currentTags') + ' : ' + list(value(preview,'CurrentAllowedTags','currentAllowedTags',[])).join(', ') + ' · ' + t('afterTags') + ' : ' + list(value(preview,'DesiredAllowedTags','desiredAllowedTags',[])).join(', ');
                 }
-                function nativePolicyLines(rawPreview) {
-                    var preview = normalizeNativePolicyPreview(rawPreview);
-                    if (!preview) { return [language === 'fr' ? 'Réponse de prévisualisation invalide.' : 'Invalid preview response.']; }
-                    var current = list(preview.currentAllowedTags || preview.CurrentAllowedTags);
-                    var desired = list(preview.desiredAllowedTags || preview.DesiredAllowedTags);
-                    var added = list(preview.addedAllowedTags || preview.AddedAllowedTags);
-                    var removed = list(preview.removedAllowedTags || preview.RemovedAllowedTags);
-                    var warning = preview.warning || preview.Warning;
-                    if (warning) {
-                        return [(language === 'fr' ? 'Action non disponible : ' : 'Action unavailable: ') + warning];
-                    }
-                    var label = language === 'fr' ? 'Compte : ' : 'Account: ';
-                    var before = language === 'fr' ? 'Étiquettes autorisées actuelles : ' : 'Current allowed tags: ';
-                    var after = language === 'fr' ? 'Après application : ' : 'After applying: ';
-                    var changes = language === 'fr' ? 'Ajoutées : ' : 'Added: ';
-                    var removals = language === 'fr' ? 'Retirées : ' : 'Removed: ';
-                    return [
-                        label + (preview.userName || preview.UserName || '—'),
-                        before + (current.join(', ') || '—'),
-                        after + (desired.join(', ') || '—'),
-                        changes + (added.join(', ') || '—'),
-                        removals + (removed.join(', ') || '—')
-                    ];
+                function loadNative() {
+                    var profile = selectedProfile(); if (!profile) { nativePreview = null; page.querySelector('#FamilyGuardNativeStatus').textContent = t('noProfile'); return Promise.resolve(); }
+                    return ApiClient.ajax({ type: 'GET', dataType: 'json', url: ApiClient.getUrl('FamilyGuard/NativePolicy/Preview?profile=' + encodeURIComponent(profileName(profile))) }).then(function (payload) { nativePreview = payload; page.querySelector('#FamilyGuardNativeStatus').textContent = nativeLines(payload); });
                 }
-                function renderNativePolicy(preview) {
-                    nativePolicyHost.innerHTML = nativePolicyLines(preview).map(function (line, index) {
-                        return '<div' + (index === 0 ? '><strong>' : '>') + esc(line) + (index === 0 ? '</strong>' : '') + '</div>';
-                    }).join('');
+                function loadConfig() { return ApiClient.getPluginConfiguration(pluginId).then(function (payload) { config = payload || {}; setProfiles(profiles()); renderProfiles(); renderProfileSelect(); }); }
+                function loadUsers() { return ApiClient.ajax({ type: 'GET', dataType: 'json', url: ApiClient.getUrl('FamilyGuard/Users') }).then(function (payload) { users = list(payload); }).catch(function () { users = []; }); }
+                function selectedIds() { return Array.prototype.slice.call(page.querySelectorAll('.familyguard-item:checked')).map(function (input) { return input.value; }); }
+                function summary(result, applied) {
+                    var lines = [value(result,'Considered','considered',0) + ' ' + t('considered'), value(result,'ChildScopeMatches','childScopeMatches',0) + ' ' + t('childScope'), value(result,'ReviewCandidates','reviewCandidates',0) + ' ' + t('awaiting'), value(result,'OutsideChildScope','outsideChildScope',0) + ' ' + t('outside'), value(result,'MissingMetadata','missingMetadata',0) + ' ' + t('missing'), value(result,'BlockedMatches','blockedMatches',0) + ' ' + t('blocked')];
+                    if (applied) { lines.push(value(result,'ClearedReviewTags','clearedReviewTags',0) + ' ' + t('cleaned')); lines.push(value(result,'Updated','updated',0) + ' ' + t('updated')); }
+                    return lines.join(' · ');
                 }
-                function loadNativePolicy() {
-                    if (!profileSelect.value) { nativePolicyHost.innerHTML = ''; return Promise.resolve(); }
-                    nativePolicyHost.textContent = language === 'fr' ? 'Chargement de l’aperçu de protection…' : 'Loading protection preview…';
-                    return ApiClient.ajax({ type: 'GET', dataType: 'json', url: ApiClient.getUrl('FamilyGuard/NativePolicy/Preview?profile=' + encodeURIComponent(profileSelect.value)) })
-                        .then(function (preview) { renderNativePolicy(preview); return preview; })
-                        .catch(function (error) {
-                            var status = error && (error.status || error.statusCode);
-                            nativePolicyHost.textContent = (language === 'fr' ? 'Impossible de prévisualiser la protection native' : 'Unable to preview native protection') + (status ? ' (HTTP ' + status + ')' : '.') ;
-                        });
-                }
-                function changeNativePolicy(action) {
-                    if (!profileSelect.value) { return; }
-                    var endpoint = action === 'restore' ? 'FamilyGuard/NativePolicy/Restore' : 'FamilyGuard/NativePolicy/Apply';
-                    var message = action === 'restore'
-                        ? (language === 'fr' ? 'Retirer uniquement les étiquettes gérées par FamilyGuard pour ce compte ?' : 'Remove only the tags managed by FamilyGuard for this account?')
-                        : (language === 'fr' ? 'Appliquer la protection native Jellyfin affichée dans l’aperçu ?' : 'Apply the native Jellyfin protection shown in the preview?');
-                    Dashboard.confirm(message, 'FamilyGuard', function (ok) {
-                        if (!ok) { return; }
+                function runLibraryScan(apply) {
+                    var profile = selectedProfile(); if (!profile) { Dashboard.alert(t('noProfile')); return; }
+                    function start() {
                         Dashboard.showLoadingMsg();
-                        ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl(endpoint), contentType: 'application/json', data: JSON.stringify({ profile: profileSelect.value, confirm: true }) })
-                            .then(function () { return Promise.all([loadNativePolicy(), loadJournal(), loadConfig()]); })
-                            .catch(function (error) { Dashboard.alert(error && error.responseJSON ? error.responseJSON : (language === 'fr' ? 'La politique native n’a pas pu être modifiée.' : 'The native policy could not be changed.')); })
+                        ApiClient.ajax({ type: 'POST', dataType: 'json', url: ApiClient.getUrl('FamilyGuard/Scan'), contentType: 'application/json', data: JSON.stringify({ profile: profileName(profile), apply: apply, fullLibrary: true }) })
+                            .then(function (result) { var text = summary(result, apply); var panel = page.querySelector('#FamilyGuardScanResult'); panel.textContent = text; panel.style.display = 'block'; Dashboard.alert({ title: 'FamilyGuard', message: (apply ? t('scanApplied') : t('scanPreview')) + '\n\n' + text }); if (apply) { return Promise.all([loadQueue(), loadJournal(), loadNative()]); } })
+                            .catch(function (error) { Dashboard.alert(error && error.responseJSON ? error.responseJSON : 'FamilyGuard could not scan this library.'); })
                             .finally(function () { Dashboard.hideLoadingMsg(); });
-                    });
+                    }
+                    if (!apply) { start(); return; }
+                    Dashboard.confirm(t('scanConfirm'), 'FamilyGuard', function (ok) { if (ok) { start(); } });
                 }
                 function decide(action) {
-                    var ids = selectedIds();
-                    if (!ids.length) { Dashboard.alert('Sélectionne au moins un média.'); return; }
-                    var verb = action === 'approve' ? 'autoriser' : 'refuser';
-                    Dashboard.confirm('Confirmer : ' + verb + ' ' + ids.length + ' média' + (ids.length > 1 ? 's' : '') + ' ?', 'FamilyGuard', function (ok) {
-                        if (!ok) { return; }
-                        Dashboard.showLoadingMsg();
-                        ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('FamilyGuard/Decisions'), contentType: 'application/json', data: JSON.stringify({ profile: profileSelect.value, action: action, itemIds: ids }) })
-                            .then(function () { return Promise.all([loadQueue(), loadJournal()]); })
-                            .catch(function () { Dashboard.alert('La décision n\'a pas pu être enregistrée.'); })
-                            .finally(function () { Dashboard.hideLoadingMsg(); });
-                    });
+                    var ids = selectedIds(); if (!ids.length) { Dashboard.alert(t('selectOne')); return; }
+                    var message = action === 'approve' ? t('approveConfirm') : t('rejectConfirm');
+                    Dashboard.confirm(message, 'FamilyGuard', function (ok) { if (!ok) { return; } Dashboard.showLoadingMsg(); ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('FamilyGuard/Decisions'), contentType: 'application/json', data: JSON.stringify({ profile: profileSelect.value, action: action, itemIds: ids }) }).then(function () { return Promise.all([loadQueue(), loadJournal()]); }).catch(function () { Dashboard.alert('FamilyGuard could not save this decision.'); }).finally(function () { Dashboard.hideLoadingMsg(); }); });
                 }
-                function readProfilesForm() {
+                function readProfiles() {
                     return Array.prototype.slice.call(profilesHost.querySelectorAll('[data-profile-index]')).map(function (card, index) {
-                        function input(field) { return card.querySelector('[data-field="' + field + '"]'); }
-                        function text(field) { return input(field).value.trim(); }
-                        function bool(field) { return input(field).checked; }
-                        var userId = text('userId');
-                        var user = jellyfinUsers.filter(function (candidate) { return (candidate.id || candidate.Id) === userId; })[0];
-                        var previous = profiles()[index] || {};
-                        return { Name: text('name'), AgePreset: text('agePreset') || 'custom', UserName: user ? (user.name || user.Name) : '', UserId: userId, AllowedTag: text('allowedTag'), ReviewTag: text('reviewTag'),
-                            NativeTagProtectionEnabled: bool('nativeTagProtection'), ManagedAllowedTags: uniqueList(previous.ManagedAllowedTags), Rules: {
-                            Enabled: bool('enabled'), AutoApproveSafeMatches: bool('autoApprove'), IncludeMovies: bool('movies'), IncludeSeries: bool('series'),
-                            LookbackDays: Math.max(1, Math.min(90, Number(text('lookback')) || 14)), AllowedRatings: toList(text('ratings')),
-                            RequiredGenreGroups: toGroups(text('genreGroups')), BlockedGenres: toList(text('blockedGenres')) } };
+                        function field(name) { return card.querySelector('[data-field="' + name + '"]'); }
+                        function text(name) { return field(name).value.trim(); }
+                        var previous = profiles()[index] || {}; var userId = text('userId'); var user = users.filter(function (candidate) { return value(candidate,'Id','id','') === userId; })[0]; var age = text('agePreset') || '3-4';
+                        var base = age === 'custom' ? rules(previous) : presetRules(age);
+                        return { Name: text('name'), AgePreset: age, UserName: user ? value(user,'Name','name','') : '', UserId: userId, AllowedTag: text('allowedTag'), ReviewTag: text('reviewTag'), NativeTagProtectionEnabled: field('native').checked, ManagedAllowedTags: unique(value(previous,'ManagedAllowedTags','managedAllowedTags',[])), Rules: { Enabled: true, AutoApproveSafeMatches: field('automatic').checked, IncludeMovies: true, IncludeSeries: true, LookbackDays: value(base,'LookbackDays','lookbackDays',14), AllowedRatings: unique(value(base,'AllowedRatings','allowedRatings',[])), RequiredGenreGroups: unique(value(base,'RequiredGenreGroups','requiredGenreGroups',[])), BlockedGenres: unique(value(base,'BlockedGenres','blockedGenres',[])) } };
                     });
                 }
                 function saveConfig() {
-                    var next = readProfilesForm();
-                    var names = {};
-                    var invalid = next.some(function (profile) {
-                        var key = profile.Name.toLowerCase();
-                        if (!profile.Name || !profile.AllowedTag || !profile.ReviewTag || names[key]) { return true; }
-                        names[key] = true; return false;
-                    });
-                    if (invalid) { Dashboard.alert('Chaque profil doit avoir un nom unique et deux étiquettes non vides.'); return; }
-                    setProfiles(next);
-                    Dashboard.showLoadingMsg();
-                    ApiClient.updatePluginConfiguration(pluginId, config).then(function () {
-                        rebuildProfileSelect(); renderProfiles();
-                        return Promise.all([loadQueue(), loadJournal(), loadNativePolicy()]);
-                    }).then(function () { Dashboard.alert('Configuration FamilyGuard enregistrée.'); })
-                      .catch(function () { Dashboard.alert('Impossible d\'enregistrer la configuration.'); })
-                      .finally(function () { Dashboard.hideLoadingMsg(); });
+                    var next = readProfiles(); var names = {}; var tags = {}; var invalid = next.some(function (profile) { var n = profile.Name.toLowerCase(); var a = profile.AllowedTag.toLowerCase(); var r = profile.ReviewTag.toLowerCase(); if (!n || !a || !r || names[n] || tags[a] || tags[r]) { return true; } names[n] = true; tags[a] = true; tags[r] = true; return false; });
+                    if (invalid) { Dashboard.alert('Each profile needs a unique name and two unique tags.'); return; }
+                    setProfiles(next); Dashboard.showLoadingMsg(); ApiClient.updatePluginConfiguration(pluginId, config).then(function () { Dashboard.alert(t('saved')); return loadConfig().then(function () { return Promise.all([loadQueue(), loadJournal(), loadNative()]); }); }).catch(function () { Dashboard.alert('FamilyGuard could not save this configuration.'); }).finally(function () { Dashboard.hideLoadingMsg(); });
                 }
-                function runScan(apply, fullLibrary) {
-                    if (!profileSelect.value) { Dashboard.alert('Configure puis enregistre au moins un profil.'); return; }
-                    function start() {
-                        Dashboard.showLoadingMsg();
-                        ApiClient.ajax({ type: 'POST', dataType: 'json', url: ApiClient.getUrl('FamilyGuard/Scan'), contentType: 'application/json', data: JSON.stringify({ profile: profileSelect.value, apply: apply, fullLibrary: !!fullLibrary }) }).then(function (result) {
-                            var considered = value(result, 'Considered', 'considered', 0);
-                            var safeMatches = value(result, 'SafeMatches', 'safeMatches', 0);
-                            var reviewCandidates = value(result, 'ReviewCandidates', 'reviewCandidates', 0);
-                            var blockedMatches = value(result, 'BlockedMatches', 'blockedMatches', 0);
-                            var updated = value(result, 'Updated', 'updated', 0);
-                            var scope = fullLibrary ? 'média(s) de la bibliothèque vérifié(s)' : 'média(s) récent(s) vérifié(s)';
-                            var message = considered + ' ' + scope + ' · ' + safeMatches + ' correspondance(s) sûre(s) · ' + reviewCandidates + ' à examiner · ' + blockedMatches + ' ' + t('blockedCount') + (apply ? ' · ' + updated + ' média(s) modifié(s).' : '. Aucune modification effectuée.');
-                            if (value(result, 'LimitReached', 'limitReached', false)) { message += '\n' + t('scanLimit'); }
-                            Dashboard.alert({ title: 'FamilyGuard', message: message });
-                            if (apply) { return Promise.all([loadQueue(), loadJournal()]); }
-                        }).catch(function (error) { Dashboard.alert(error && error.responseJSON ? error.responseJSON : 'La classification n\'a pas pu être effectuée.'); }).finally(function () { Dashboard.hideLoadingMsg(); });
-                    }
-                    if (!apply) { start(); return; }
-                    var confirmation = fullLibrary ? t('initializeConfirm') : 'Classer les nouveaux médias selon les règles de « ' + profileSelect.value + ' » ?';
-                    Dashboard.confirm(confirmation, 'FamilyGuard', function (ok) { if (ok) { start(); } });
+                function changeNative() {
+                    var profile = selectedProfile(); if (!profile) { Dashboard.alert(t('noProfile')); return; }
+                    loadNative().then(function () { if (!nativePreview || !value(nativePreview,'CanApply','canApply',false)) { Dashboard.alert(nativeLines(nativePreview)); return; } Dashboard.confirm(nativeLines(nativePreview), 'FamilyGuard', function (ok) { if (!ok) { return; } Dashboard.showLoadingMsg(); ApiClient.ajax({ type: 'POST', dataType: 'json', url: ApiClient.getUrl('FamilyGuard/NativePolicy/Apply'), contentType: 'application/json', data: JSON.stringify({ profile: profileName(profile), confirm: true }) }).then(function () { return Promise.all([loadConfig(), loadNative()]); }).catch(function (error) { Dashboard.alert(error && error.responseJSON ? error.responseJSON : 'FamilyGuard could not activate protection.'); }).finally(function () { Dashboard.hideLoadingMsg(); }); }); });
                 }
-                function loadConfig() {
-                    return ApiClient.getPluginConfiguration(pluginId).then(function (loaded) {
-                        config = loaded || {}; setProfiles(profiles()); renderProfiles(); rebuildProfileSelect();
-                        renderJournal(value(config, 'DecisionLog', 'decisionLog', []));
-                    });
+                function deleteProfile(index) {
+                    var profile = profiles()[index]; if (!profile) { return; }
+                    var name = profileName(profile); Dashboard.confirm(t('removeConfirm').replace('{name}', name), 'FamilyGuard', function (ok) { if (!ok) { return; } Dashboard.showLoadingMsg(); ApiClient.ajax({ type: 'POST', dataType: 'json', url: ApiClient.getUrl('FamilyGuard/Profiles/Delete'), contentType: 'application/json', data: JSON.stringify({ profile: name, confirm: true }) }).then(function (result) { Dashboard.alert(t('deleteDone').replace('{count}', value(result,'MediaTagsRemoved','mediaTagsRemoved',0))); return loadConfig().then(function () { return Promise.all([loadQueue(), loadJournal(), loadNative()]); }); }).catch(function (error) { Dashboard.alert(error && error.responseJSON ? error.responseJSON : 'FamilyGuard could not delete this profile.'); }).finally(function () { Dashboard.hideLoadingMsg(); }); });
                 }
-                function loadUsers() {
-                    return ApiClient.ajax({ type: 'GET', dataType: 'json', url: ApiClient.getUrl('FamilyGuard/Users') }).then(function (users) {
-                        jellyfinUsers = list(users);
-                    }).catch(function () { jellyfinUsers = []; });
-                }
-                page.addEventListener('pageshow', function () {
-                    applyLanguage();
-                    loadUsers().then(loadConfig).then(function () { return Promise.all([loadQueue(), loadJournal(), loadNativePolicy()]); });
-                });
-                languageSelect.addEventListener('change', function () { language = languageSelect.value; localStorage.setItem('familyguard-language', language); applyLanguage(); renderProfiles(); renderQueue(); loadJournal(); });
-                page.querySelector('#FamilyGuardRefresh').addEventListener('click', function () { Promise.all([loadQueue(), loadJournal()]); });
+
+                page.addEventListener('pageshow', function () { language = localStorage.getItem('familyguard-language') || 'fr'; page.querySelector('#FamilyGuardLanguage').value = language; localizedStaticText(); loadUsers().then(loadConfig).then(function () { return Promise.all([loadQueue(), loadJournal(), loadNative()]); }); });
+                page.querySelector('#FamilyGuardLanguage').addEventListener('change', function () { language = this.value; localStorage.setItem('familyguard-language', language); localizedStaticText(); renderProfiles(); renderProfileSelect(); renderQueue(); renderJournal(value(config,'DecisionLog','decisionLog',[])); loadNative(); });
+                profileSelect.addEventListener('change', function () { renderStatus(); Promise.all([loadQueue(), loadJournal(), loadNative()]); });
+                page.querySelector('#FamilyGuardPreviewLibrary').addEventListener('click', function () { runLibraryScan(false); });
+                page.querySelector('#FamilyGuardApplyLibrary').addEventListener('click', function () { runLibraryScan(true); });
+                page.querySelector('#FamilyGuardRefresh').addEventListener('click', function () { Promise.all([loadQueue(), loadJournal(), loadNative()]); });
                 page.querySelector('#FamilyGuardApprove').addEventListener('click', function () { decide('approve'); });
                 page.querySelector('#FamilyGuardReject').addEventListener('click', function () { decide('reject'); });
-                page.querySelector('#FamilyGuardPreview').addEventListener('click', function () { runScan(false, false); });
-                page.querySelector('#FamilyGuardApplyScan').addEventListener('click', function () { runScan(true, false); });
-                page.querySelector('#FamilyGuardPreviewFullLibrary').addEventListener('click', function () { runScan(false, true); });
-                page.querySelector('#FamilyGuardInitializeLibrary').addEventListener('click', function () { runScan(true, true); });
-                page.querySelector('#FamilyGuardPreviewNativePolicy').addEventListener('click', function () {
-                    loadNativePolicy().then(function (preview) {
-                        if (!preview) { return; }
-                        Dashboard.alert({ title: 'FamilyGuard', message: nativePolicyLines(preview).join('\n') });
-                    });
-                });
-                page.querySelector('#FamilyGuardApplyNativePolicy').addEventListener('click', function () { changeNativePolicy('apply'); });
-                page.querySelector('#FamilyGuardRestoreNativePolicy').addEventListener('click', function () { changeNativePolicy('restore'); });
-                page.querySelector('#FamilyGuardAddProfile').addEventListener('click', function () {
-                    var all = profiles();
-                    var number = all.length + 1;
-                    var prefix = 'familyguard-child-' + number;
-                    while (all.some(function (profile) { return profile.AllowedTag === prefix + '-allowed' || profile.ReviewTag === prefix + '-review'; })) { number++; prefix = 'familyguard-child-' + number; }
-                    all.push(normalProfile({ Name: t('newChildProfileName') + ' ' + number, AgePreset: '3-4', AllowedTag: prefix + '-allowed', ReviewTag: prefix + '-review', Rules: defaultRules('3-4') }));
-                    setProfiles(all); renderProfiles();
-                });
+                page.querySelector('#FamilyGuardCheckProtection').addEventListener('click', loadNative);
+                page.querySelector('#FamilyGuardActivateProtection').addEventListener('click', changeNative);
                 page.querySelector('#FamilyGuardSaveConfig').addEventListener('click', saveConfig);
-                profilesHost.addEventListener('click', function (event) {
-                    var presetButton = event.target.closest('.familyguard-apply-age-preset');
-                    if (presetButton) {
-                        var presetIndex = Number(presetButton.dataset.index);
-                        var card = presetButton.closest('[data-profile-index]');
-                        var selectedPreset = card.querySelector('[data-field="agePreset"]').value;
-                        var presetProfiles = profiles();
-                        presetProfiles[presetIndex].AgePreset = selectedPreset;
-                        if (selectedPreset !== 'custom') { presetProfiles[presetIndex].Rules = defaultRules(selectedPreset); }
-                        setProfiles(presetProfiles); renderProfiles();
-                        Dashboard.alert(t('presetApplied'));
-                        return;
-                    }
-                    var button = event.target.closest('.familyguard-remove-profile');
-                    if (!button) { return; }
-                    var all = profiles(); all.splice(Number(button.dataset.index), 1); setProfiles(all); renderProfiles();
-                });
-                profileSelect.addEventListener('change', function () { Promise.all([loadQueue(), loadJournal(), loadNativePolicy()]); });
+                page.querySelector('#FamilyGuardAddProfile').addEventListener('click', function () { var all = profiles(); var number = all.length + 1; var base = 'familyguard-child-' + number; while (all.some(function (profile) { return profileValue(profile,'AllowedTag','allowedTag') === base + '-allowed'; })) { number++; base = 'familyguard-child-' + number; } all.push({ Name: t('childName') + ' ' + number, AgePreset: '3-4', UserName: '', UserId: '', AllowedTag: base + '-allowed', ReviewTag: base + '-review', NativeTagProtectionEnabled: false, ManagedAllowedTags: [], Rules: presetRules('3-4') }); setProfiles(all); renderProfiles(); });
+                profilesHost.addEventListener('click', function (event) { var button = event.target.closest('.familyguard-delete-profile'); if (button) { deleteProfile(Number(button.dataset.index)); } });
             }());
         </script>
     </div>

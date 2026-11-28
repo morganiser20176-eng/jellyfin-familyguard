@@ -10,7 +10,9 @@ FamilyGuard est un flux local de validation parentale pour Jellyfin. Il permet �
 - Association facultative d’un profil à un compte Jellyfin, avec aperçu d’une mise à jour réversible de la politique native d’étiquettes autorisées. Une fois confirmée, cette protection est appliquée par le serveur à tous les clients authentifiés.
 - Validation ou refus par lot depuis une file de revue.
 - Préréglages d’âge explicables (3–4, 5–6, 7–9 et 10–12 ans) qui préremplissent des règles prudentes. Ce sont des points de départ, pas une autorité de classification.
-- Règles prudentes, facultatives et déclenchées manuellement pour les médias récemment ajoutés, ainsi qu’une initialisation confirmée de la bibliothèque existante (limitée à 1 000 médias par passage).
+- Réconciliation guidée et confirmée de la bibliothèque (limitée à 1 000 médias par passage) : elle utilise les genres déjà présents dans Jellyfin et ne place en validation que les médias correspondant au périmètre de l’enfant ; les autres restent non étiquetés et masqués.
+- Nettoyage des anciennes étiquettes « à vérifier » lors d'une réconciliation complète, sans jamais retirer un média déjà autorisé manuellement par un parent.
+- Suppression sûre d’un profil enfant : seules ses étiquettes autorisée/à vérifier sont retirées des films et séries, et seule son étiquette autorisée est retirée du compte Jellyfin associé. Les autres profils sont préservés.
 - Journal local des 500 dernières décisions de marquage.
 - Raccourci FamilyGuard dans l’administration Jellyfin.
 
@@ -40,10 +42,14 @@ Redémarrez Jellyfin si demandé, puis ouvrez **Tableau de bord → Plugins → 
 
 ## Première configuration
 
-1. Utilisez **Ajouter un profil enfant**, choisissez le compte enfant et un préréglage d’âge. Le profil reçoit des étiquettes FamilyGuard uniques.
-2. Enregistrez, sélectionnez ce profil dans la file de validation, puis utilisez **Prévisualiser la politique** et **Activer la protection native**. Enregistrer un profil ne protège pas encore le compte.
-3. Pour une bibliothèque existante, utilisez d’abord **Prévisualiser la bibliothèque existante**. L’initialisation confirmée n’ajoute que les étiquettes autorisée ou à vérifier du profil ; les genres bloquants restent non étiquetés et masqués.
-4. Autorisez ou refusez la file de revue avec un compte administrateur. Utilisez le scan des médias récents pour les ajouts suivants.
+1. Utilisez **Ajouter ou modifier un profil enfant**, choisissez le compte enfant et un préréglage d’âge, puis enregistrez. FamilyGuard crée des étiquettes uniques pour ce profil.
+2. Dans **Préparer la sélection enfant**, utilisez **Voir ce qui serait sélectionné**. Le résultat distingue clairement le périmètre enfant, les médias hors périmètre, les genres bloqués et les métadonnées incomplètes.
+3. Confirmez **Mettre à jour la sélection**. Seuls les candidats du périmètre reçoivent l’étiquette « à vérifier ». Les anciennes étiquettes de médias hors périmètre sont retirées ; une autorisation parentale n’est jamais retirée automatiquement.
+4. Dans **Valider les dessins animés proposés**, autorisez ou laissez masquée chaque sélection. Activez ensuite la protection du compte afin que Jellyfin applique l’étiquette autorisée sur tous les lecteurs.
+
+FamilyGuard n’invente ni genres ni classifications d’âge. Si les métadonnées Jellyfin sont incomplètes, un média du périmètre reste dans la file parentale ; un média hors périmètre reste masqué.
+
+Supprimer un profil protégé retire volontairement le filtre de son compte. L’enfant ne doit pas utiliser ce compte tant que son nouveau profil n’a pas été créé et que la protection native n’a pas été réactivée.
 
 ## Compatibilité
 

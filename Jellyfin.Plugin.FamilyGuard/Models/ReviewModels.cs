@@ -48,6 +48,29 @@ public sealed class DecisionRequest
     public string[] ItemIds { get; set; } = Array.Empty<string>();
 }
 
+/// <summary>Explicit request to remove one protected profile and its FamilyGuard tags.</summary>
+public sealed class DeleteProfileRequest
+{
+    /// <summary>Gets or sets the profile to remove.</summary>
+    public string Profile { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the explicit confirmation required before removing tags.</summary>
+    public bool Confirm { get; set; }
+}
+
+/// <summary>Summarizes the narrowly scoped cleanup performed when a profile is deleted.</summary>
+public sealed class DeleteProfileResultDto
+{
+    /// <summary>Gets or sets the deleted profile name.</summary>
+    public string Profile { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the number of movies or series from which FamilyGuard tags were removed.</summary>
+    public int MediaTagsRemoved { get; set; }
+
+    /// <summary>Gets or sets whether the configured allowed tag was removed from the linked Jellyfin account.</summary>
+    public bool UserPolicyUpdated { get; set; }
+}
+
 /// <summary>Internal automation request limited to the configured child profile tags.</summary>
 public sealed class AutomationRequest
 {
@@ -92,8 +115,20 @@ public sealed class ScanResultDto
     /// <summary>Gets or sets the number of safe matches.</summary>
     public int SafeMatches { get; set; }
 
+    /// <summary>Gets or sets the number of media whose genres match the configured child scope.</summary>
+    public int ChildScopeMatches { get; set; }
+
     /// <summary>Gets or sets the number of incomplete metadata candidates sent to review.</summary>
     public int ReviewCandidates { get; set; }
+
+    /// <summary>Gets or sets the number of child-scope candidates with incomplete metadata.</summary>
+    public int MissingMetadata { get; set; }
+
+    /// <summary>Gets or sets the number of media ignored because they are outside the child scope.</summary>
+    public int OutsideChildScope { get; set; }
+
+    /// <summary>Gets or sets the number of obsolete review tags removed during a full-library reconciliation.</summary>
+    public int ClearedReviewTags { get; set; }
 
     /// <summary>Gets or sets the number of items skipped because a configured blocking genre matched.</summary>
     public int BlockedMatches { get; set; }

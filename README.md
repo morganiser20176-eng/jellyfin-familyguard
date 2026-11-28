@@ -10,7 +10,9 @@ FamilyGuard is a local-first parental review workflow for Jellyfin. It helps an 
 - Can link a protected profile to a Jellyfin user and preview a reversible native allowed-tag policy update. When explicitly applied, the Jellyfin server enforces that policy for every authenticated client.
 - Lets an administrator approve or reject a selection from a review queue.
 - Provides explainable age-guidance presets (ages 3–4, 5–6, 7–9, and 10–12) that prefill conservative rules. Presets are starting points, not an age-rating authority.
-- Provides conservative, opt-in rules for a manual scan of recently added media, plus a separately confirmed initialization pass for an existing library (bounded to 1,000 media per run).
+- Provides a guided, confirmed library reconciliation (bounded to 1,000 media per run). It uses existing Jellyfin genres to put only media matching the child's configured scope into review; media outside the scope stays untagged and hidden.
+- Cleans obsolete review tags during a full-library reconciliation without ever removing a media item that a parent already allowed.
+- Deletes a child profile safely: only that profile's allowed/review tags are removed from movies and series, and only its allowed tag is removed from the linked Jellyfin account. Other profiles are preserved.
 - Keeps the latest 500 tag decisions in the plugin's local Jellyfin configuration.
 - Adds an administrative FamilyGuard entry in Jellyfin.
 
@@ -40,10 +42,14 @@ Restart Jellyfin after installation when requested, then open **Dashboard → Pl
 
 ## First configuration
 
-1. Use **Add a child profile**, choose the child account and select an age-guidance preset. The profile gets unique FamilyGuard tags.
-2. Save the configuration, select that profile in the review queue, then use **Preview policy** and **Apply native protection**. The server enforcement is not enabled merely by saving a profile.
-3. For an existing library, use **Preview existing library** first. The explicit initialization action adds only the profile's allowed or review tags; blocking genres remain untagged and hidden.
-4. Approve or reject the review queue as an administrator. Use the recent-media scan for subsequent additions.
+1. Use **Add or edit a child profile**, select the child account and an age-guidance preset, then save. FamilyGuard creates unique tags for that profile.
+2. In **Prepare the child selection**, use **Preview child selection**. The result clearly separates child-scope matches, outside-scope media, blocked genres, and incomplete metadata.
+3. Confirm **Update child selection**. Only in-scope candidates receive the review tag. Existing review tags on outside-scope media are removed; a parent-approved tag is never removed automatically.
+4. In **Review suggested animated media**, approve or keep each selection hidden. Then activate the account protection so Jellyfin enforces the allowed tag on every client.
+
+FamilyGuard does not manufacture genres or age ratings. If Jellyfin metadata is incomplete, an in-scope item remains in the parent review queue; out-of-scope items remain hidden.
+
+Deleting a protected profile deliberately removes its account filter. Do not let the child use that account until its replacement profile has been created and native protection activated again.
 
 ## Compatibility
 
