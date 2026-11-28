@@ -8,6 +8,12 @@ public sealed class ProtectedProfile
     /// <summary>Gets or sets the display name used in the FamilyGuard dashboard.</summary>
     public string Name { get; set; } = "Child profile";
 
+    /// <summary>
+    /// Gets or sets the age-range preset last selected by the administrator. The preset is an
+    /// explainable starting point for rules, not an age-rating authority.
+    /// </summary>
+    public string AgePreset { get; set; } = "custom";
+
     /// <summary>Gets or sets the tag which Jellyfin allows for this profile.</summary>
     public string AllowedTag { get; set; } = "FamilyGuard-Allowed";
 
@@ -59,7 +65,7 @@ public sealed class ProfileRules
     public int LookbackDays { get; set; } = 14;
 
     /// <summary>Gets or sets accepted ratings for a safe automatic match.</summary>
-    public List<string> AllowedRatings { get; set; } = ["G", "TV-G", "TV-Y", "TV-Y7", "TP", "FR-TP", "FR-U"];
+    public List<string> AllowedRatings { get; set; } = ["G", "TV-G", "TV-Y", "TP", "FR-TP", "FR-U"];
 
     /// <summary>
     /// Gets or sets required genre groups. Every group must match; alternatives in one group are separated by a pipe.

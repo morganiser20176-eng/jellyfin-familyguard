@@ -9,7 +9,8 @@ FamilyGuard est un flux local de validation parentale pour Jellyfin. Il permet �
 - Plusieurs profils protégés, chacun avec une étiquette autorisée et une étiquette « à vérifier ».
 - Association facultative d’un profil à un compte Jellyfin, avec aperçu d’une mise à jour réversible de la politique native d’étiquettes autorisées. Une fois confirmée, cette protection est appliquée par le serveur à tous les clients authentifiés.
 - Validation ou refus par lot depuis une file de revue.
-- Règles prudentes, facultatives et déclenchées manuellement pour les médias récemment ajoutés.
+- Préréglages d’âge explicables (3–4, 5–6, 7–9 et 10–12 ans) qui préremplissent des règles prudentes. Ce sont des points de départ, pas une autorité de classification.
+- Règles prudentes, facultatives et déclenchées manuellement pour les médias récemment ajoutés, ainsi qu’une initialisation confirmée de la bibliothèque existante (limitée à 1 000 médias par passage).
 - Journal local des 500 dernières décisions de marquage.
 - Raccourci FamilyGuard dans l’administration Jellyfin.
 
@@ -39,10 +40,10 @@ Redémarrez Jellyfin si demandé, puis ouvrez **Tableau de bord → Plugins → 
 
 ## Première configuration
 
-1. Créez un profil FamilyGuard avec son étiquette autorisée et son étiquette à vérifier.
-2. Dans le contrôle parental natif de Jellyfin, restreignez le compte enfant à l'étiquette autorisée.
-3. Marquez les médias incertains avec l'étiquette à vérifier, ou utilisez d'abord **Prévisualiser** avant d'appliquer les règles manuelles.
-4. Autorisez ou refusez la file de revue avec un compte administrateur.
+1. Utilisez **Ajouter un profil enfant**, choisissez le compte enfant et un préréglage d’âge. Le profil reçoit des étiquettes FamilyGuard uniques.
+2. Enregistrez, sélectionnez ce profil dans la file de validation, puis utilisez **Prévisualiser la politique** et **Activer la protection native**. Enregistrer un profil ne protège pas encore le compte.
+3. Pour une bibliothèque existante, utilisez d’abord **Prévisualiser la bibliothèque existante**. L’initialisation confirmée n’ajoute que les étiquettes autorisée ou à vérifier du profil ; les genres bloquants restent non étiquetés et masqués.
+4. Autorisez ou refusez la file de revue avec un compte administrateur. Utilisez le scan des médias récents pour les ajouts suivants.
 
 ## Compatibilité
 

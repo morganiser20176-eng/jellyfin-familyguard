@@ -61,7 +61,7 @@ public sealed class AutomationRequest
     public string[] ItemIds { get; set; } = Array.Empty<string>();
 }
 
-/// <summary>Requests a read-only preview or an explicit manual classification of recent media.</summary>
+/// <summary>Requests a read-only preview or an explicit manual classification.</summary>
 public sealed class ScanRequest
 {
     /// <summary>Gets or sets the profile whose configured rules are used.</summary>
@@ -69,6 +69,12 @@ public sealed class ScanRequest
 
     /// <summary>Gets or sets a value indicating whether the proposed changes should actually be written.</summary>
     public bool Apply { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the administrator explicitly requested an
+    /// initialization pass over the existing library rather than the recent-media window.
+    /// </summary>
+    public bool FullLibrary { get; set; }
 }
 
 /// <summary>Summarizes a safe, bounded manual classification run.</summary>
@@ -80,7 +86,7 @@ public sealed class ScanResultDto
     /// <summary>Gets or sets a value indicating whether changes were applied.</summary>
     public bool Applied { get; set; }
 
-    /// <summary>Gets or sets the number of recent unclassified items inspected.</summary>
+    /// <summary>Gets or sets the number of unclassified items inspected.</summary>
     public int Considered { get; set; }
 
     /// <summary>Gets or sets the number of safe matches.</summary>
@@ -88,6 +94,12 @@ public sealed class ScanResultDto
 
     /// <summary>Gets or sets the number of incomplete metadata candidates sent to review.</summary>
     public int ReviewCandidates { get; set; }
+
+    /// <summary>Gets or sets the number of items skipped because a configured blocking genre matched.</summary>
+    public int BlockedMatches { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the bounded scan reached its safety limit.</summary>
+    public bool LimitReached { get; set; }
 
     /// <summary>Gets or sets the number of items actually changed.</summary>
     public int Updated { get; set; }

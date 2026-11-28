@@ -15,6 +15,7 @@ namespace Jellyfin.Plugin.FamilyGuard.Api;
 [Route("FamilyGuard")]
 public sealed class FamilyGuardController : ControllerBase
 {
+    private const int MaximumItemsPerScan = 1000;
     private readonly ILibraryManager _libraryManager;
     private readonly IUserManager _userManager;
     private static readonly object ConfigurationLock = new();
@@ -227,7 +228,7 @@ public sealed class FamilyGuardController : ControllerBase
     public Task<ActionResult<NativePolicyPreviewDto>> RestoreNativePolicy([FromBody] NativePolicyRequest request)
         => ChangeNativePolicy(request, restore: true);
 
-    /// <summary>Previews or explicitly applies conservative rules to recently added, unclassified media.</summary>
+    /// <summary>Previews or explicitly applies conservative rules to recent or explicitly requested existing media.</summary>
     [HttpPost("Scan")]
     public async Task<ActionResult<ScanResultDto>> ScanRecent([FromBody] ScanRequest request, CancellationToken cancellationToken)
     {
@@ -247,24 +248,31 @@ public sealed class FamilyGuardController : ControllerBase
         var since = DateTime.UtcNow.AddDays(-lookbackDays);
         var result = new ScanResultDto { Profile = selectedProfile.Name, Applied = request.Apply };
         var journal = new List<DecisionLogEntry>();
-        var recentItems = _libraryManager.GetItemList(new InternalItemsQuery
+        var candidates = _libraryManager.GetItemList(new InternalItemsQuery
             {
                 IncludeItemTypes = [BaseItemKind.Movie, BaseItemKind.Series],
                 IsVirtualItem = false,
                 Recursive = true
             })
-            .Where(item => item.DateCreated.ToUniversalTime() >= since)
+            .Where(item => request.FullLibrary || item.DateCreated.ToUniversalTime() >= since)
             .Where(item => SupportsType(item, rules))
             .Where(item => !HasTag(item, selectedProfile.AllowedTag) && !HasTag(item, selectedProfile.ReviewTag))
             .OrderByDescending(item => item.DateCreated)
-            .Take(200)
+            .Take(MaximumItemsPerScan + 1)
             .ToList();
 
-        foreach (var item in recentItems)
+        result.LimitReached = candidates.Count > MaximumItemsPerScan;
+        if (result.LimitReached)
+        {
+            candidates.RemoveAt(MaximumItemsPerScan);
+        }
+
+        foreach (var item in candidates)
         {
             result.Considered++;
             if (HasBlockedGenre(item, rules))
             {
+                result.BlockedMatches++;
                 continue;
             }
 
@@ -286,13 +294,16 @@ public sealed class FamilyGuardController : ControllerBase
                 continue;
             }
 
-            if (incomplete)
+            if (incomplete || request.FullLibrary)
             {
                 result.ReviewCandidates++;
                 if (request.Apply && await ApplyTagAction(item, selectedProfile, "review", cancellationToken).ConfigureAwait(false))
                 {
                     result.Updated++;
-                    journal.Add(NewJournalEntry(selectedProfile, item, "queued_incomplete_metadata", "ManualScan", "Metadata is incomplete: a parent decision is required."));
+                    var details = incomplete
+                        ? "Metadata is incomplete: a parent decision is required."
+                        : "Existing-library initialization requires a parent decision.";
+                    journal.Add(NewJournalEntry(selectedProfile, item, incomplete ? "queued_incomplete_metadata" : "queued_existing_library", request.FullLibrary ? "LibraryInitialization" : "ManualScan", details));
                 }
             }
         }

@@ -9,7 +9,8 @@ FamilyGuard is a local-first parental review workflow for Jellyfin. It helps an 
 - Supports multiple protected profiles, each with an allowed tag and a review tag.
 - Can link a protected profile to a Jellyfin user and preview a reversible native allowed-tag policy update. When explicitly applied, the Jellyfin server enforces that policy for every authenticated client.
 - Lets an administrator approve or reject a selection from a review queue.
-- Provides conservative, opt-in rules for a manual scan of recently added media.
+- Provides explainable age-guidance presets (ages 3–4, 5–6, 7–9, and 10–12) that prefill conservative rules. Presets are starting points, not an age-rating authority.
+- Provides conservative, opt-in rules for a manual scan of recently added media, plus a separately confirmed initialization pass for an existing library (bounded to 1,000 media per run).
 - Keeps the latest 500 tag decisions in the plugin's local Jellyfin configuration.
 - Adds an administrative FamilyGuard entry in Jellyfin.
 
@@ -39,10 +40,10 @@ Restart Jellyfin after installation when requested, then open **Dashboard → Pl
 
 ## First configuration
 
-1. Create a FamilyGuard profile and choose its allowed and review tags.
-2. In Jellyfin's native parental controls, restrict the child's user account to the allowed tag.
-3. Add uncertain media to the review tag, or use **Preview** before applying the conservative manual rules.
-4. Approve or reject the review queue as an administrator.
+1. Use **Add a child profile**, choose the child account and select an age-guidance preset. The profile gets unique FamilyGuard tags.
+2. Save the configuration, select that profile in the review queue, then use **Preview policy** and **Apply native protection**. The server enforcement is not enabled merely by saving a profile.
+3. For an existing library, use **Preview existing library** first. The explicit initialization action adds only the profile's allowed or review tags; blocking genres remain untagged and hidden.
+4. Approve or reject the review queue as an administrator. Use the recent-media scan for subsequent additions.
 
 ## Compatibility
 
