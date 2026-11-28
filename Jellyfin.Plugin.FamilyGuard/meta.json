@@ -1,6 +1,6 @@
 {
   "category": "General",
-  "changelog": "Replaces the confusing initialization pass with a guided library reconciliation: only child-scope media enters review, obsolete review tags are safely cleaned, and deleting a profile removes only its own FamilyGuard tags.",
+  "changelog": "Fixes a safety issue in 0.6.0: library previews are now strictly read-only. Guided reconciliation, safe review cleanup, profile cleanup, and the simplified parent workflow remain unchanged.",
   "description": "Local parental review queues, profile rules, and server-enforced allowed-tag protection for Jellyfin.",
   "guid": "cace56d8-9077-4ced-b014-a0d703d83876",
   "name": "FamilyGuard",
@@ -8,7 +8,7 @@
   "owner": "Morgan",
   "targetAbi": "10.11.11.0",
   "timestamp": "2026-11-28T12:00:00.0000000Z",
-  "version": "0.6.0.0",
+  "version": "0.6.1.0",
   "status": "Active",
   "autoUpdate": false,
   "assemblies": []

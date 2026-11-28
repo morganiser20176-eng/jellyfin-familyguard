@@ -343,7 +343,7 @@ public sealed class FamilyGuardController : ControllerBase
             if (HasBlockedGenre(item, rules))
             {
                 result.BlockedMatches++;
-                if (request.FullLibrary && hasReviewTag && await ClearReviewTag(item, selectedProfile, cancellationToken).ConfigureAwait(false))
+                if (request.Apply && request.FullLibrary && hasReviewTag && await ClearReviewTag(item, selectedProfile, cancellationToken).ConfigureAwait(false))
                 {
                     result.ClearedReviewTags++;
                     result.Updated++;
@@ -357,7 +357,7 @@ public sealed class FamilyGuardController : ControllerBase
             if (!inChildScope)
             {
                 result.OutsideChildScope++;
-                if (request.FullLibrary && hasReviewTag && await ClearReviewTag(item, selectedProfile, cancellationToken).ConfigureAwait(false))
+                if (request.Apply && request.FullLibrary && hasReviewTag && await ClearReviewTag(item, selectedProfile, cancellationToken).ConfigureAwait(false))
                 {
                     result.ClearedReviewTags++;
                     result.Updated++;
@@ -382,7 +382,7 @@ public sealed class FamilyGuardController : ControllerBase
 
             if (hasAllowedTag)
             {
-                if (request.FullLibrary && hasReviewTag && await ClearReviewTag(item, selectedProfile, cancellationToken).ConfigureAwait(false))
+                if (request.Apply && request.FullLibrary && hasReviewTag && await ClearReviewTag(item, selectedProfile, cancellationToken).ConfigureAwait(false))
                 {
                     result.ClearedReviewTags++;
                     result.Updated++;
