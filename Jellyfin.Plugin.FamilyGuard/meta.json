@@ -1,14 +1,14 @@
 {
   "category": "General",
-  "changelog": "Fixes a safety issue in 0.6.0: library previews are now strictly read-only. Guided reconciliation, safe review cleanup, profile cleanup, and the simplified parent workflow remain unchanged.",
+  "changelog": "Adds a built-in scheduled scan for new media across every enabled child profile. New items follow each profile's conservative rules and automatic-approval setting; full-library reconciliation remains an explicit parent action. Also improves the native-protection status and diagnostic feedback.",
   "description": "Local parental review queues, profile rules, and server-enforced allowed-tag protection for Jellyfin.",
   "guid": "cace56d8-9077-4ced-b014-a0d703d83876",
   "name": "FamilyGuard",
   "overview": "Local parental review and server-enforced profile protection for Jellyfin.",
   "owner": "Morgan",
   "targetAbi": "10.11.11.0",
-  "timestamp": "2026-11-28T12:00:00.0000000Z",
-  "version": "0.6.1.0",
+  "timestamp": "2026-11-28T16:00:00.0000000Z",
+  "version": "0.7.0.0",
   "status": "Active",
   "autoUpdate": false,
   "assemblies": []

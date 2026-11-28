@@ -11,6 +11,7 @@ FamilyGuard is a local-first parental review workflow for Jellyfin. It helps an 
 - Lets an administrator approve or reject a selection from a review queue.
 - Provides explainable age-guidance presets (ages 3–4, 5–6, 7–9, and 10–12) that prefill conservative rules. Presets are starting points, not an age-rating authority.
 - Provides a guided, confirmed library reconciliation (bounded to 1,000 media per run). It uses existing Jellyfin genres to put only media matching the child's configured scope into review; media outside the scope stays untagged and hidden.
+- Scans newly indexed movies and series for every enabled child profile every 10 minutes. A safe match is auto-approved only when that profile explicitly enables automatic approval; otherwise it enters the parent review queue. The scheduled task never performs a full-library reconciliation or removes a parent approval.
 - Cleans obsolete review tags during a full-library reconciliation without ever removing a media item that a parent already allowed.
 - Deletes a child profile safely: only that profile's allowed/review tags are removed from movies and series, and only its allowed tag is removed from the linked Jellyfin account. Other profiles are preserved.
 - Keeps the latest 500 tag decisions in the plugin's local Jellyfin configuration.
@@ -46,6 +47,8 @@ Restart Jellyfin after installation when requested, then open **Dashboard → Pl
 2. In **Prepare the child selection**, use **Preview child selection**. The result clearly separates child-scope matches, outside-scope media, blocked genres, and incomplete metadata.
 3. Confirm **Update child selection**. Only in-scope candidates receive the review tag. Existing review tags on outside-scope media are removed; a parent-approved tag is never removed automatically.
 4. In **Review suggested animated media**, approve or keep each selection hidden. Then activate the account protection so Jellyfin enforces the allowed tag on every client.
+
+After setup, **FamilyGuard: scan new child media** appears under Dashboard → Scheduled Tasks. Its default interval is 10 minutes and can be adjusted there. It checks only newly indexed media inside the profile's configured recent-media window; use the guided full-library action when you deliberately want to reconcile an existing library.
 
 FamilyGuard does not manufacture genres or age ratings. If Jellyfin metadata is incomplete, an in-scope item remains in the parent review queue; out-of-scope items remain hidden.
 

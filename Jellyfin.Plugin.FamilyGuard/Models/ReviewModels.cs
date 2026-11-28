@@ -98,6 +98,12 @@ public sealed class ScanRequest
     /// initialization pass over the existing library rather than the recent-media window.
     /// </summary>
     public bool FullLibrary { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating that this request was started by the built-in scheduled
+    /// task. It is audit-only: it never expands the matching rules or bypasses parent settings.
+    /// </summary>
+    public bool Automatic { get; set; }
 }
 
 /// <summary>Summarizes a safe, bounded manual classification run.</summary>

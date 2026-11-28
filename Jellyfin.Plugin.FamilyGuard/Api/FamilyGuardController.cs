@@ -399,7 +399,9 @@ public sealed class FamilyGuardController : ControllerBase
                 if (await ApplyTagAction(item, selectedProfile, action, cancellationToken).ConfigureAwait(false))
                 {
                     result.Updated++;
-                    var source = request.FullLibrary ? "LibraryReconciliation" : "RecentMediaScan";
+                    var source = request.FullLibrary
+                        ? "LibraryReconciliation"
+                        : request.Automatic ? "ScheduledNewMediaScan" : "RecentMediaScan";
                     var decision = action == "approve" ? "auto_approved" : (incomplete ? "queued_missing_metadata" : "queued_child_scope");
                     var details = action == "approve"
                         ? "A configured rating and child genre scope matched."

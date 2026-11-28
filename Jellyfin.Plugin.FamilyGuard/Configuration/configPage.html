@@ -93,7 +93,7 @@
                     fr: {
                         intro: 'Une protection parentale simple : FamilyGuard prépare une sélection, puis seul un parent autorise ce que l’enfant peut voir.',
                         chooseChild: 'Profil enfant à gérer', noProfile: 'Aucun profil enfant. Ouvre « Ajouter ou modifier un profil enfant » pour commencer.',
-                        stepOne: '1. Préparer la sélection enfant', scanHelp: 'Le scan lit uniquement les genres déjà présents dans Jellyfin. Il ne crée pas de faux genres et ne modifie jamais les fichiers. Pour 3–4 ans, la sélection exige Animation + Familial/Family/Children/Kids.',
+                        stepOne: '1. Préparer la sélection enfant', scanHelp: 'Le scan lit uniquement les genres déjà présents dans Jellyfin. Il ne crée pas de faux genres et ne modifie jamais les fichiers. Les nouveaux médias sont ensuite vérifiés automatiquement toutes les 10 minutes. Pour 3–4 ans, la sélection exige Animation + Familial/Family/Children/Kids.',
                         previewLibrary: 'Voir ce qui serait sélectionné', applyLibrary: 'Mettre à jour la sélection', scanConfirm: 'Mettre à jour la sélection de ce profil ? Seuls les dessins animés et séries animées correspondant aux règles iront en attente. Les éléments hors périmètre resteront cachés.',
                         stepTwo: '2. Valider les dessins animés proposés', queueHelp: 'Ces médias restent invisibles sur le profil enfant tant que tu ne les autorises pas. Vérifie les fiches une par une ou par petite sélection.',
                         refresh: 'Actualiser', approve: 'Autoriser la sélection', reject: 'Laisser masquée', empty: 'Aucun média n’attend de décision pour ce profil.', awaiting: 'média(s) à examiner', selectOne: 'Sélectionne au moins un média.', approveConfirm: 'Autoriser les médias sélectionnés pour cet enfant ?', rejectConfirm: 'Laisser les médias sélectionnés masqués pour cet enfant ?',
@@ -108,7 +108,7 @@
                     en: {
                         intro: 'Simple parental protection: FamilyGuard prepares a selection, then only a parent decides what a child can watch.',
                         chooseChild: 'Child profile to manage', noProfile: 'No child profile yet. Open “Add or edit a child profile” to begin.',
-                        stepOne: '1. Prepare the child selection', scanHelp: 'The scan reads only genres already stored in Jellyfin. It never invents genres and never changes media files. For ages 3–4, the scope requires Animation + Family/Children.',
+                        stepOne: '1. Prepare the child selection', scanHelp: 'The scan reads only genres already stored in Jellyfin. It never invents genres and never changes media files. New media are then checked automatically every 10 minutes. For ages 3–4, the scope requires Animation + Family/Children.',
                         previewLibrary: 'Preview child selection', applyLibrary: 'Update child selection', scanConfirm: 'Update this child selection? Only animated movies and series that match the rules will await review. Everything outside the scope stays hidden.',
                         stepTwo: '2. Review suggested animated media', queueHelp: 'These media remain hidden from the child profile until you allow them. Check cards individually or in small selections.',
                         refresh: 'Refresh', approve: 'Allow selected', reject: 'Keep hidden', empty: 'No media is waiting for a decision for this profile.', awaiting: 'media to review', selectOne: 'Select at least one media item.', approveConfirm: 'Allow the selected media for this child?', rejectConfirm: 'Keep the selected media hidden for this child?',
@@ -194,7 +194,9 @@
                     if (!profile) { target.innerHTML = '<span class="fieldDescription">' + esc(t('noProfile')) + '</span>'; return; }
                     var linked = profileValue(profile, 'UserName', 'userName') || t('unknownAccount');
                     var age = profileValue(profile, 'AgePreset', 'agePreset') || '3-4';
-                    var protection = value(profile, 'NativeTagProtectionEnabled', 'nativeTagProtectionEnabled', false) ? t('protected') : t('needsProtection');
+                    var allowedTag = profileValue(profile, 'AllowedTag', 'allowedTag');
+                    var currentTags = nativePreview && list(value(nativePreview, 'CurrentAllowedTags', 'currentAllowedTags', []));
+                    var protection = currentTags && currentTags.some(function (tag) { return String(tag).toLowerCase() === String(allowedTag).toLowerCase(); }) ? t('protected') : t('needsProtection');
                     target.innerHTML = '<span style="padding:.35em .6em;border-radius:.35em;background:var(--theme-card-background);">' + esc(t('account')) + ' : <strong>' + esc(linked) + '</strong></span>'
                         + '<span style="padding:.35em .6em;border-radius:.35em;background:var(--theme-card-background);"><strong>' + esc(age) + '</strong></span>'
                         + '<span style="padding:.35em .6em;border-radius:.35em;background:var(--theme-card-background);">' + esc(protection) + '</span>';
@@ -233,7 +235,7 @@
                 }
                 function loadNative() {
                     var profile = selectedProfile(); if (!profile) { nativePreview = null; page.querySelector('#FamilyGuardNativeStatus').textContent = t('noProfile'); return Promise.resolve(); }
-                    return ApiClient.ajax({ type: 'GET', dataType: 'json', url: ApiClient.getUrl('FamilyGuard/NativePolicy/Preview?profile=' + encodeURIComponent(profileName(profile))) }).then(function (payload) { nativePreview = payload; page.querySelector('#FamilyGuardNativeStatus').textContent = nativeLines(payload); });
+                    return ApiClient.ajax({ type: 'GET', dataType: 'json', url: ApiClient.getUrl('FamilyGuard/NativePolicy/Preview?profile=' + encodeURIComponent(profileName(profile))) }).then(function (payload) { nativePreview = payload; page.querySelector('#FamilyGuardNativeStatus').textContent = nativeLines(payload); renderStatus(); });
                 }
                 function loadConfig() { return ApiClient.getPluginConfiguration(pluginId).then(function (payload) { config = payload || {}; setProfiles(profiles()); renderProfiles(); renderProfileSelect(); }); }
                 function loadUsers() { return ApiClient.ajax({ type: 'GET', dataType: 'json', url: ApiClient.getUrl('FamilyGuard/Users') }).then(function (payload) { users = list(payload); }).catch(function () { users = []; }); }
@@ -291,7 +293,7 @@
                 page.querySelector('#FamilyGuardRefresh').addEventListener('click', function () { Promise.all([loadQueue(), loadJournal(), loadNative()]); });
                 page.querySelector('#FamilyGuardApprove').addEventListener('click', function () { decide('approve'); });
                 page.querySelector('#FamilyGuardReject').addEventListener('click', function () { decide('reject'); });
-                page.querySelector('#FamilyGuardCheckProtection').addEventListener('click', loadNative);
+                page.querySelector('#FamilyGuardCheckProtection').addEventListener('click', function () { loadNative().then(function () { Dashboard.alert({ title: 'FamilyGuard', message: nativeLines(nativePreview) }); }); });
                 page.querySelector('#FamilyGuardActivateProtection').addEventListener('click', changeNative);
                 page.querySelector('#FamilyGuardSaveConfig').addEventListener('click', saveConfig);
                 page.querySelector('#FamilyGuardAddProfile').addEventListener('click', function () { var all = profiles(); var number = all.length + 1; var base = 'familyguard-child-' + number; while (all.some(function (profile) { return profileValue(profile,'AllowedTag','allowedTag') === base + '-allowed'; })) { number++; base = 'familyguard-child-' + number; } all.push({ Name: t('childName') + ' ' + number, AgePreset: '3-4', UserName: '', UserId: '', AllowedTag: base + '-allowed', ReviewTag: base + '-review', NativeTagProtectionEnabled: false, ManagedAllowedTags: [], Rules: presetRules('3-4') }); setProfiles(all); renderProfiles(); });
